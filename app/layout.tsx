@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "Vriksha Studio",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/brand/logo.png", width: 641, height: 864, alt: "Vriksha Studio" }],
+    images: [{ url: "/brand/logo.png", width: 600, height: 792, alt: "Vriksha Studios" }],
   },
   twitter: { card: "summary" },
 };
