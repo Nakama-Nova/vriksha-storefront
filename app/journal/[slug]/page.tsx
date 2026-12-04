@@ -46,8 +46,8 @@ export default async function PostPage(props: PageProps<"/journal/[slug]">) {
     datePublished: post.date,
     image: post.cover ? `${SITE_URL}${post.cover}` : undefined,
     mainEntityOfPage: `${SITE_URL}/journal/${slug}`,
-    author: { "@type": "Organization", name: "Vriksha Studio" },
-    publisher: { "@type": "Organization", name: "Vriksha Studio", logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/logo.png` } },
+    author: { "@type": "Organization", name: "Vriksha Studios" },
+    publisher: { "@type": "Organization", name: "Vriksha Studios", logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/logo.png` } },
   };
 
   return (

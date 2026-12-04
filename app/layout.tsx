@@ -15,14 +15,14 @@ const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Vriksha Studio · Wood furniture and carvings", template: "%s · Vriksha Studio" },
+  title: { default: "Vriksha Studios · Wood furniture and carvings", template: "%s · Vriksha Studios" },
   description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop. Custom pieces on request. Nothing to pay online.",
   alternates: { canonical: "/" },
   openGraph: {
-    siteName: "Vriksha Studio",
+    siteName: "Vriksha Studios",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/brand/logo.png", width: 641, height: 864, alt: "Vriksha Studio" }],
+    images: [{ url: "/brand/logo.png", width: 600, height: 792, alt: "Vriksha Studios" }],
   },
   twitter: { card: "summary" },
 };
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const orgLd = {
   "@context": "https://schema.org",
   "@type": "FurnitureStore",
-  name: "Vriksha Studio",
+  name: "Vriksha Studios",
   url: SITE_URL,
   logo: `${SITE_URL}/brand/logo.png`,
   description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop.",

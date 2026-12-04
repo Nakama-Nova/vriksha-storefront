@@ -6,7 +6,7 @@
  * interactive once the number was set. Taps are counted by the click listener in components/PageViews.tsx instead.
  */
 export function WhatsAppButton() {
-  const href = whatsappUrl("Hello Vriksha Studio, I have a question.");
+  const href = whatsappUrl("Hello Vriksha Studios, I have a question.");
   if (!href) return null;
   return (
     <a className="wa-float" href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">

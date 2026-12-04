@@ -20,7 +20,7 @@ export async function GET() {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>Vriksha Studio Journal</title>
+<title>Vriksha Studios Journal</title>
 <link>${SITE_URL}/journal</link>
 <description>Notes from the workshop: wood, carving and made-to-order furniture.</description>
 <language>en-IN</language>

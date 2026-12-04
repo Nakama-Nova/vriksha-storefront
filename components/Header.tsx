@@ -34,8 +34,8 @@ export function Header() {
         <Image key={edge} src="/carvings/bracket.webp" alt="" width={1000} height={852} priority className={`corner-bracket ${edge}`} aria-hidden="true" />
       ))}
       <div className="wrap">
-        <Link href="/" className="logo" aria-label="Vriksha Studio home">
-          <Image src="/brand/logo.png" alt="Vriksha Studio" width={641} height={864} priority className="logo-img" />
+        <Link href="/" className="logo" aria-label="Vriksha Studios home">
+          <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} priority className="logo-img" />
         </Link>
         <nav id="main-nav" className={`nav${open ? " open" : ""}`} aria-label="Main">
           {LINKS.map((l) => (
