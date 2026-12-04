@@ -110,7 +110,7 @@ export default async function Home() {
             <span className="eyebrow">Our workshop</span>
             <h2 id="workshop">Made by a family of wood carvers</h2>
             <p>
-              Vriksha Studio grew out of a family of wood carvers. Our founder&apos;s grandfather, M. Subramani Achari of Puthur, made quality
+              Vriksha Studios grew out of a family of wood carvers. Our founder&apos;s grandfather, M. Subramani Achari of Puthur, made quality
               wooden carving, temple replicas among it. We still hold to that line today, in furniture and carved art from our own workshop.
             </p>
             <ul className="tick">

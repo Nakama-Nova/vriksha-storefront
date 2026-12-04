@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Vriksha Studio carries forward a family tradition of hand-carved wood, from temple replicas to furniture.",
+  description: "Vriksha Studios carries forward a family tradition of hand-carved wood, from temple replicas to furniture.",
 };
 
 export default function AboutPage() {
@@ -15,7 +15,7 @@ export default function AboutPage() {
           <span className="eyebrow">Our roots</span>
           <h1>A family tradition in wooden craft</h1>
           <p className="muted">
-            Vriksha Studio grew out of a family of wood carvers. Our founder&apos;s grandfather, M. Subramani Achari of Puthur, was a maker of
+            Vriksha Studios grew out of a family of wood carvers. Our founder&apos;s grandfather, M. Subramani Achari of Puthur, was a maker of
             quality wooden carving, with temple replicas among his work.
           </p>
         </div>

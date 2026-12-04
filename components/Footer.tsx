@@ -12,7 +12,7 @@ export function Footer() {
           <span className="footer-logo">
             <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} />
           </span>
-          <span className="brand-name">Vriksha Studio</span>
+          <span className="brand-name">Vriksha Studios</span>
           <p className="small">Wood furniture and carved art, made in our own workshops.</p>
           {(PHONE || WHATSAPP) && <p className="small">{PHONE || `WhatsApp +${WHATSAPP}`}</p>}
         </div>

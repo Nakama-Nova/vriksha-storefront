@@ -22,7 +22,7 @@ export const revalidate = 60;
 /** One or two sentences for search results and link previews: the description's introduction, trimmed. */
 function summary(p: { name: string; short_desc: string | null }): string {
   const text = describe(p.short_desc, p.name).intro;
-  if (!text) return `${p.name}, handcrafted in solid wood by Vriksha Studio.`;
+  if (!text) return `${p.name}, handcrafted in solid wood by Vriksha Studios.`;
   return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, "")}…` : text;
 }
 
@@ -60,7 +60,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
     "@type": "Product",
     name: p.name,
     description: summary(p),
-    brand: { "@type": "Brand", name: "Vriksha Studio" },
+    brand: { "@type": "Brand", name: "Vriksha Studios" },
     ...(p.dimensions_mm?.l ? { depth: { "@type": "QuantitativeValue", value: p.dimensions_mm.l, unitCode: "MMT" } } : {}),
     ...(p.dimensions_mm?.w ? { width: { "@type": "QuantitativeValue", value: p.dimensions_mm.w, unitCode: "MMT" } } : {}),
     ...(p.dimensions_mm?.h ? { height: { "@type": "QuantitativeValue", value: p.dimensions_mm.h, unitCode: "MMT" } } : {}),

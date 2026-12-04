@@ -130,7 +130,7 @@ export function CommentForm({ initial = "" }: { initial?: string }) {
       <label className="check" style={{ alignItems: "flex-start" }}>
         <input id="consent" type="checkbox" name="consent" required {...fieldA11y("consent", errors)} />
         <span>
-          You may show my comment, with the name and town above, on the Vriksha Studio website. I can ask you to remove it. See our <Link href="/privacy">privacy policy</Link>.
+          You may show my comment, with the name and town above, on the Vriksha Studios website. I can ask you to remove it. See our <Link href="/privacy">privacy policy</Link>.
         </span>
       </label>
       <FieldError name="consent" errors={errors} />
