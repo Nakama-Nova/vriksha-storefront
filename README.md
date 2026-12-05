@@ -9,7 +9,7 @@ The public website for Vriksha Studio: wood furniture and carvings. Next.js (App
 | `/` | Hero, shop by craft, featured pieces |
 | `/shop`, `/shop/[slug]` | Catalogue with search and category filter; product page with photos, **3D view** (`<model-viewer>`, loaded only when opened), add to cart, Google product data |
 | `/cart`, `/checkout`, `/thanks` | Cart in the browser, pincode check, guest checkout, confirmation |
-| `/journal`, `/journal/[slug]` | The blog. Each post is an `.mdx` file in `content/journal` (see "Writing a Journal post" below); there is also an RSS feed at `/journal/feed.xml` |
+| `/journal`, `/journal/[slug]` | The blog. Posts come from the backend and from `.mdx` files in `content/journal` (see "Writing a Journal post" below); there is also an RSS feed at `/journal/feed.xml` |
 | `/sitemap.xml`, `/robots.txt` | Generated: pages, products and posts are listed; the cart, checkout, thanks and track pages are kept out of search |
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Where the links in our newsletter emails land. Each shows a button (so mail scanners cannot act by themselves) and calls the backend |
 | `/custom` | Custom-piece enquiry |
@@ -34,7 +34,9 @@ This project uses a recent Next.js with breaking changes from older versions (se
 
 ### Writing a Journal post
 
-Add a file to `content/journal`. The file name becomes the address (`care-for-carved-wood.mdx` is `/journal/care-for-carved-wood`; use lower-case words joined by hyphens). Start it with the post's details, then write in Markdown:
+The owner and managers write posts at the backend's `/site/admin` page; a manager's post needs the owner's approval. They appear here within about a minute, with no redeploy. While the shop's server is asleep or unreachable, the pages keep what they last showed; a build with no server shows only the file posts until the first refresh.
+
+A post can also be a file in this repository: add one to `content/journal`. The file name becomes the address (`care-for-carved-wood.mdx` is `/journal/care-for-carved-wood`; use lower-case words joined by hyphens). Start it with the post's details, then write in Markdown:
 
 ```mdx
 export const post = {
