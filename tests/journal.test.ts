@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { API_URL } from "@/lib/config";
 
 vi.mock("server-only", () => ({}));
 
@@ -56,7 +57,7 @@ describe("the Journal list", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ok([card()])));
     const post = (await journal.getPosts()).find((p) => p.slug === "teak-week");
     expect(post?.description).toBe("New teak in.");
-    expect(post?.cover).toBe("http://127.0.0.1:8000/media/journal/a.webp");
+    expect(post?.cover).toBe(`${API_URL}/media/journal/a.webp`);
   });
   it("puts both kinds newest first, and a file post wins a shared address", async () => {
     const { mergePosts } = await import("@/lib/journal");
@@ -77,7 +78,7 @@ describe("a shop post's text", () => {
     expect(html).toContain("<li>one</li>");
     expect(html).toContain('href="/shop"');
     expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toContain('src="http://127.0.0.1:8000/media/journal/a.webp"');
+    expect(html).toContain(`src="${API_URL}/media/journal/a.webp"`);
   });
   it("never runs raw HTML or follows other kinds of address", async () => {
     const html = await render('<script>x()</script> <img src=x onerror=y>\n\n[a](javascript:x) [b](//evil.com) [c](mailto:a@b.c) ![d](https://evil.com/p.png) www.evil.com');
