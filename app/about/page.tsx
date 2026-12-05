@@ -212,7 +212,6 @@ export default function AboutPage() {
             <strong>The name has evolved. The vision has grown. But the craftsmanship remains.</strong>
           </p>
           <p className={s.brand}>Vriksha Studios</p>
-          <p className={s.motto}>Not Made. Revealed.</p>
           <p>Explore our creations or share your idea for a custom piece.</p>
           <div className={`row ${s.actions}`}>
             <Link href="/shop" className="btn gold">
