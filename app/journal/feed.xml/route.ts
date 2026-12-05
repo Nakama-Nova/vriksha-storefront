@@ -3,6 +3,8 @@ import { getPosts } from "@/lib/journal";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+export const revalidate = 60; // kept as a page: an unreachable shop server leaves the last good feed
+
 /** RSS feed of the Journal, for readers and for sending the newsletter from new posts later. */
 export async function GET() {
   const posts = await getPosts();
