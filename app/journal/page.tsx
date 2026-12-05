@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDate, getPosts } from "@/lib/journal";
 
+// Stated here, not left to the fetch: without it a refreshed copy of this page was kept for a year (seen on Next
+// 16.4.5 in a production build), so a taken-down post stayed on the list.
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Journal",
   description: "Notes from the workshop: choosing wood, caring for carvings, and how a made-to-order piece comes together.",

@@ -143,21 +143,65 @@ export async function getCatalog(): Promise<Product[] | null> {
  * is used, and with none the error is thrown (the page shows an error and is not cached), so a short outage can never
  * turn a real product page into a "not found" that lingers.
  */
-export async function getProduct(slug: string): Promise<Product | null> {
+export const getProduct = (slug: string) => oneOrLastGood(lastProducts, slug, `/public/catalog/${encodeURIComponent(slug)}`);
+
+async function oneOrLastGood<T>(kept: Map<string, T>, slug: string, path: string): Promise<T | null> {
   try {
-    const p = await request<Product>(`/public/catalog/${encodeURIComponent(slug)}`, REVALIDATE);
-    lastProducts.set(slug, p);
-    return p;
+    const found = await request<T>(path, REVALIDATE);
+    kept.set(slug, found);
+    return found;
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) {
-      lastProducts.delete(slug);
+      kept.delete(slug);
       return null;
     }
-    const kept = lastProducts.get(slug);
-    if (kept) return kept;
+    const last = kept.get(slug);
+    if (last) return last;
     throw err;
   }
 }
+
+// ---- the Journal: posts written by the owner and managers (see the backend's /site/admin page) ----
+export type JournalCard = {
+  slug: string;
+  title: string;
+  summary: string;
+  date: string; // YYYY-MM-DD
+  tags: string[];
+  cover_url: string | null;
+  cover_alt: string | null;
+  minutes: number;
+};
+export type JournalEntry = JournalCard & { body: string }; // body is Markdown
+
+let lastJournal: JournalCard[] | null = null;
+const lastEntries = new Map<string, JournalEntry>();
+
+/**
+ * Published posts from the shop's server. Unlike the catalogue this never answers "none" for a server that cannot be
+ * reached: with no last good copy it throws, so Next keeps the page it already has (the server stops every night).
+ * Only a build with no server goes on without them, showing the posts that are files in this repository.
+ */
+export async function getJournal(): Promise<JournalCard[]> {
+  try {
+    const all: JournalCard[] = [];
+    // ponytail: the newest 200 posts; page the Journal when there are more
+    for (let offset = 0; offset < PAGE * 4; offset += PAGE) {
+      const page = await request<JournalCard[]>(`/public/journal?limit=${PAGE}&offset=${offset}`, REVALIDATE);
+      all.push(...page);
+      if (page.length < PAGE) break;
+    }
+    lastJournal = all;
+    return all;
+  } catch (err) {
+    if (lastJournal) return lastJournal;
+    if (process.env.NEXT_PHASE === "phase-production-build") return [];
+    throw err;
+  }
+}
+
+/** One post; null only when the server says it is not on the website. */
+export const getJournalEntry = (slug: string) => oneOrLastGood(lastEntries, slug, `/public/journal/${encodeURIComponent(slug)}`);
 
 // ---- browser side: always fresh ----
 const NO_STORE = { cache: "no-store" } as const;

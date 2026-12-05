@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { shareImageUrl } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
-import { formatDate, getPost, getPosts } from "@/lib/journal";
+import { formatDate, getFilePosts, getPost } from "@/lib/journal";
 
-export const dynamicParams = false; // only the posts that exist are pages; anything else is a 404
+export const revalidate = 60; // edits and take-downs on the shop's server show within about a minute
 
+// Only the file posts are built ahead. Posts from the shop's server are made when first asked for, so a new one needs
+// no redeploy.
 export async function generateStaticParams() {
-  return (await getPosts()).map((p) => ({ slug: p.slug }));
+  return (await getFilePosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/journal/[slug]">): Promise<Metadata> {
@@ -26,7 +29,8 @@ export async function generateMetadata(props: PageProps<"/journal/[slug]">): Pro
       description: post.description,
       publishedTime: post.date,
       tags: post.tags,
-      images: post.cover ? [post.cover] : undefined,
+      // A photo on the shop's server is about 1 MB: link previews get a smaller copy.
+      images: post.cover ? [post.cover.startsWith("http") ? shareImageUrl(post.cover) : post.cover] : undefined,
     },
   };
 }
@@ -44,7 +48,7 @@ export default async function PostPage(props: PageProps<"/journal/[slug]">) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    image: post.cover ? `${SITE_URL}${post.cover}` : undefined,
+    image: post.cover ? new URL(post.cover, SITE_URL).href : undefined,
     mainEntityOfPage: `${SITE_URL}/journal/${slug}`,
     author: { "@type": "Organization", name: "Vriksha Studios" },
     publisher: { "@type": "Organization", name: "Vriksha Studios", logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/logo.png` } },
