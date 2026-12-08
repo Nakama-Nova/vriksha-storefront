@@ -60,7 +60,7 @@ export default function TermsPage() {
 
       <h2>Payment</h2>
       <p>
-        We accept UPI to the UPI ID we give you when you order, and cash on delivery for in-stock pieces where it is offered. We do not take card payments on this website. Please check the name shown in your UPI app before you pay, and keep the payment reference. We confirm each payment to you.
+        We accept UPI to the UPI ID we give you when you order, and cash on delivery for in-stock pieces where it is offered. Once we have confirmed your order, its tracking page may also let you pay online, by card, UPI or net banking, through our payment provider Razorpay. Please check the name shown before you pay, and keep the payment reference. We confirm each payment to you.
       </p>
 
       <h2>Delivery and risk</h2>

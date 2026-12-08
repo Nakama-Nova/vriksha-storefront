@@ -17,6 +17,7 @@ import type { NextConfig } from "next";
 //  - the shop's backend (NEXT_PUBLIC_API_URL): product photos and 3D models, and every API call
 //  - unpkg.com: the <model-viewer> script, only when someone opens a 3D view (components/ProductGallery.tsx)
 //  - gstatic.com: decoders <model-viewer> fetches for compressed 3D models
+//  - razorpay.com: the payment window, only when someone presses Pay on an order (components/PayOnline.tsx)
 // Fonts are served from this site (next/font). If you add a new outside service, add it here too.
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const apiOrigin = (() => {
@@ -29,13 +30,13 @@ const apiOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${apiOrigin}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob: ${apiOrigin} https://www.gstatic.com`,
+  `connect-src 'self' data: blob: ${apiOrigin} https://www.gstatic.com https://api.razorpay.com https://lumberjack.razorpay.com`,
   // Video players for the home banner. Their frames are only created after a visitor presses play (components/BannerMedia.tsx).
-  "frame-src https://www.youtube-nocookie.com https://www.instagram.com",
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://api.razorpay.com https://checkout.razorpay.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -58,7 +59,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The camera and spatial tracking are only for "view in your room" on a 3D piece; nothing else is allowed.
-  { key: "Permissions-Policy", value: "camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Permissions-Policy", value: "camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\"), usb=()" },
 ];
 
 // ---- Product photos -------------------------------------------------------------------------

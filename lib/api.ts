@@ -37,7 +37,11 @@ export type PublicOrder = {
   balance_due: string;
   upi_link: string | null; // opens a UPI app; only once staff confirmed and money is due
   items: OrderLine[];
+  online_payment?: boolean; // the order can be paid right here, through Razorpay
 };
+
+/** What Razorpay's payment window needs. Nothing secret. */
+export type PayStarted = { key_id: string; gateway_order_id: string; amount_paise: number; order_number: string };
 
 export class ApiError extends Error {
   constructor(
@@ -251,6 +255,16 @@ export const sendEnquiry = (input: EnquiryInput) => request<PublicOrder>("/publi
 /** The phone goes in the query string only to the API (never into this site's URLs). */
 export const trackOrder = (orderNumber: string, phone: string) =>
   request<PublicOrder>(`/public/orders/${encodeURIComponent(orderNumber.trim())}?phone=${encodeURIComponent(phone)}`, NO_STORE);
+
+// ---- paying online (Razorpay) ----
+const orderPath = (orderNumber: string) => `/public/orders/${encodeURIComponent(orderNumber)}`;
+
+export const startPayment = (orderNumber: string, phone: string, amount: string) =>
+  request<PayStarted>(`${orderPath(orderNumber)}/pay`, JSON_POST({ phone, amount }));
+
+/** The server checks with Razorpay before it records anything. */
+export const confirmPayment = (orderNumber: string, body: { phone: string; gateway_order_id: string; payment_id: string; signature: string }) =>
+  request<PublicOrder>(`${orderPath(orderNumber)}/pay/confirm`, JSON_POST(body));
 
 // ---- newsletter (double opt-in: subscribe -> email link -> confirm) ----
 export type NewsletterSource = "footer" | "journal" | "home";

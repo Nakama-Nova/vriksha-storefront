@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        We do <strong>not</strong> collect card or bank details. You pay by UPI to our UPI ID, or in cash on delivery where we offer it; the payment itself happens in your own UPI app and bank. There are no customer accounts or passwords. We do not use advertising or tracking tools (see the <Link href="/cookies">cookie policy</Link>).
+        We do <strong>not</strong> collect card or bank details. You pay by UPI to our UPI ID, in cash on delivery where we offer it, or online through Razorpay where your order offers it. With UPI the payment happens in your own app and bank. With Razorpay you enter your details in Razorpay&apos;s own window, under their privacy policy; we receive the amount and a payment reference. There are no customer accounts or passwords. We do not use advertising or tracking tools (see the <Link href="/cookies">cookie policy</Link>).
       </p>
 
       <h2>Why we use it</h2>

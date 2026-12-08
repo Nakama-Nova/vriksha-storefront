@@ -27,7 +27,7 @@ const QA: { q: string; a: ReactNode }[] = [
     q: "How do I pay?",
     a: (
       <>
-        By UPI to our UPI ID, which we give you when you order. Made-to-order and custom pieces need an advance to begin work; in-stock pieces can be paid on delivery where we offer it. We do not take card details on this website. We confirm every payment to you.
+        By UPI to our UPI ID, which we give you when you order. Made-to-order and custom pieces need an advance to begin work; in-stock pieces can be paid on delivery where we offer it. Once an order is confirmed, its tracking page may also let you pay online by card, UPI or net banking through Razorpay; we never see your card details. We confirm every payment to you.
       </>
     ),
   },
