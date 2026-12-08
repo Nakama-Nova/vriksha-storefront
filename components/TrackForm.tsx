@@ -6,6 +6,7 @@ import { ApiError, trackOrder, type PublicOrder } from "@/lib/api";
 import { dateText, rupees } from "@/lib/format";
 import { check, rules } from "@/lib/formErrors";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
+import { PayOnline } from "./PayOnline";
 
 // Order lifecycle (backend): draft -> confirmed -> in_production -> ready -> delivered
 const STEPS = [
@@ -51,18 +52,23 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
   const { errors, setErrors, onInput, show } = useFieldErrors(ORDER);
   const hydrated = useHydrated();
   const [order, setOrder] = useState<PublicOrder | null>(null);
+  const [phone, setPhone] = useState(""); // the number this order was found with
+  const [thanks, setThanks] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setOrder(null);
+    setThanks(false);
     const f = new FormData(e.currentTarget);
     const found = check(f, RULES);
     if (Object.keys(found).length) return show(found);
     setErrors({});
     setBusy(true);
     try {
-      setOrder(await trackOrder(String(f.get("number") ?? ""), String(f.get("phone") ?? "")));
+      const used = String(f.get("phone") ?? "");
+      setOrder(await trackOrder(String(f.get("number") ?? ""), used));
+      setPhone(used);
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
@@ -143,8 +149,24 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
               </>
             )}
           </div>
+          {thanks && (
+            <div className="alert" role="status">
+              Thank you, we received your payment.
+            </div>
+          )}
+          {order.online_payment && (
+            <PayOnline
+              key={order.balance_due}
+              order={order}
+              phone={phone}
+              onPaid={(paid) => {
+                setOrder(paid);
+                setThanks(true);
+              }}
+            />
+          )}
           {order.upi_link && (
-            <a className="btn primary" href={order.upi_link} style={{ alignSelf: "flex-start" }}>
+            <a className={order.online_payment ? "btn" : "btn primary"} href={order.upi_link} style={{ alignSelf: "flex-start" }}>
               Pay by UPI
             </a>
           )}
