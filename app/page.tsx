@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { FeatureBanner } from "@/components/FeatureBanner";
@@ -23,6 +24,8 @@ const HOW: [string, string][] = [
   ["Pay by UPI", "An advance for made-to-order pieces. Pieces in stock can be paid on delivery."],
   ["We craft and deliver", "Our own team brings it to your door and sets it up."],
 ];
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const products = await getCatalog();

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { POLICY } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Delivery policy" };
+export const metadata: Metadata = {
+  title: "Delivery policy",
+  description: "How Vriksha Studios delivers and sets up wooden furniture and carvings, and what to do if something arrives damaged.",
+  alternates: { canonical: "/delivery" },
+};
 
 export default function DeliveryPage() {
   return (

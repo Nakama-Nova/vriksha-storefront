@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Vriksha Studios · Wood furniture and carvings", template: "%s · Vriksha Studios" },
   description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop. Custom pieces on request. Nothing to pay online.",
-  alternates: { canonical: "/" },
   openGraph: {
     siteName: "Vriksha Studios",
     type: "website",

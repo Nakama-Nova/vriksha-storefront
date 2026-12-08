@@ -3,7 +3,11 @@ import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { POLICY, SHOP } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Cancellations and refunds" };
+export const metadata: Metadata = {
+  title: "Cancellations and refunds",
+  description: "How to cancel an order with Vriksha Studios, and when advances and payments are refunded.",
+  alternates: { canonical: "/refunds" },
+};
 
 export default function RefundsPage() {
   return (

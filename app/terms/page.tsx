@@ -3,7 +3,11 @@ import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { POLICY, SHOP } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of sale" };
+export const metadata: Metadata = {
+  title: "Terms of sale",
+  description: "The terms that apply when you order furniture, carvings or custom woodwork from Vriksha Studios.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (

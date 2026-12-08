@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PHONE, WHATSAPP, whatsappUrl } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Call or WhatsApp Vriksha Studios, or send an enquiry about wooden furniture, carvings and custom-made pieces.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   const wa = whatsappUrl("Hello, I would like to know more about your furniture.");

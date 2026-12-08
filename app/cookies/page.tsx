@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Cookie policy" };
+export const metadata: Metadata = {
+  title: "Cookie policy",
+  description: "What this website stores in your browser and how Vriksha Studios counts visits.",
+  alternates: { canonical: "/cookies" },
+};
 
 export default function CookiesPage() {
   return (

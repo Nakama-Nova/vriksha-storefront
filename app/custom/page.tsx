@@ -4,6 +4,7 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 export const metadata: Metadata = {
   title: "Custom orders",
   description: "Tell us what to build. Custom wood furniture and carvings, quoted before you pay anything.",
+  alternates: { canonical: "/custom" },
 };
 
 const STEPS = [

@@ -4,7 +4,11 @@ import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { POLICY, SHOP } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Questions and answers" };
+export const metadata: Metadata = {
+  title: "Questions and answers",
+  description: "Answers about ordering from Vriksha Studios: making time, custom sizes, payment, delivery and putting problems right.",
+  alternates: { canonical: "/faq" },
+};
 
 const QA: { q: string; a: ReactNode }[] = [
   {

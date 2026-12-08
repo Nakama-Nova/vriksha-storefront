@@ -8,6 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Shop",
   description: "Handcrafted wood furniture and carved art. Made to order or ready to ship in our area.",
+  alternates: { canonical: "/shop" },
 };
 
 export default async function ShopPage() {
