@@ -150,7 +150,7 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
             )}
           </div>
           {thanks && (
-            <div className="alert" role="status">
+            <div className="alert ok" role="status">
               Thank you, we received your payment.
             </div>
           )}
