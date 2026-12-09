@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Carousel } from "@/components/Carousel";
 import { FeatureBanner } from "@/components/FeatureBanner";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
@@ -50,8 +51,9 @@ export default async function Home() {
           </div>
           {/* Always the carvings: product photos belong in "Featured pieces" below, not here. */}
           <div className="hero-art">
-            <Image src="/carvings/balaji.webp" alt="Lord Balaji carved in wood" width={440} height={1000} priority />
-            <Image src="/carvings/ganesha-painted.webp" alt="Painted Ganesha wood carving" width={489} height={1000} priority />
+            <Image src="/carvings/balaji.webp" alt="Lord Venkateswara carved in wood" width={440} height={1000} priority />
+            <Image src="/gallery/ganesha-painted.webp" alt="Ganesha carving, painted finish preview" width={1032} height={2110} sizes="260px" priority />
+            <small className="hero-note">Ganesha: painted finish preview</small>
           </div>
         </div>
       </section>
@@ -63,6 +65,8 @@ export default async function Home() {
           <TrustPoints />
         </div>
       </section>
+
+      <Carousel />
 
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
