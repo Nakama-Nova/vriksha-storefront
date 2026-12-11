@@ -6,6 +6,8 @@ import { isOvernight, OVERNIGHT_NOTICE } from "./hours";
 
 export type Image = { url: string; alt: string | null };
 
+export type Spec = { label: string; value: string };
+
 export type Product = {
   slug: string;
   name: string;
@@ -18,6 +20,11 @@ export type Product = {
   wood_type: string | null;
   dimensions_mm: { l?: number; w?: number; h?: number } | null;
   category: string | null;
+  // Typed by staff, all optional (and absent until the backend that sends them is released)
+  highlights?: string[];
+  specs?: Spec[];
+  care_instructions?: string | null;
+  warranty?: string | null;
   images: Image[];
   renders: Image[]; // finished-piece render pictures
   model_url: string | null;
