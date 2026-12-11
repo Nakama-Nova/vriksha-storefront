@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ApiError, sendEnquiry, type PublicOrder } from "@/lib/api";
+import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type PublicOrder } from "@/lib/api";
 import { PHONE, whatsappUrl } from "@/lib/config";
 import { trackEvent } from "@/lib/track";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
@@ -26,6 +26,8 @@ export function EnquiryForm({ start }: { start: EnquiryStart }) {
   const { errors, setErrors, onInput, show } = useFieldErrors(ORDER);
   const hydrated = useHydrated();
   const [done, setDone] = useState<PublicOrder | null>(null);
+  const [lost, setLost] = useState(0); // pictures that did not upload
+  const [photoNote, setPhotoNote] = useState("");
   const { piece, finish } = start;
   const startWhat = piece ? `${piece} (custom version)` : "";
   const startNote = [finish && `Finish: ${finish}.`, piece && "Tell us what you would like changed."].filter(Boolean).join(" ");
@@ -40,17 +42,19 @@ export function EnquiryForm({ start }: { start: EnquiryStart }) {
     const text = (k: string) => String(f.get(k) ?? "").trim();
     setBusy(true);
     try {
-      setDone(
-        await sendEnquiry({
-          name: text("name"),
-          phone: text("phone"),
-          what: text("what"),
-          description: text("description"),
-          wood: text("wood") || undefined,
-          size: text("size") || undefined,
-          budget: text("budget") || undefined,
-        }),
-      );
+      const sent = await sendEnquiry({
+        name: text("name"),
+        phone: text("phone"),
+        what: text("what"),
+        description: text("description"),
+        wood: text("wood") || undefined,
+        size: text("size") || undefined,
+        budget: text("budget") || undefined,
+      });
+      // the request is in; a picture that fails must not look like the whole thing failed
+      const photos = f.getAll("photos").filter((p): p is File => p instanceof File && p.size > 0);
+      setLost(await sendEnquiryPhotos(sent.order_number, text("phone"), photos));
+      setDone(sent);
       trackEvent("enquiry_sent");
     } catch (err) {
       const fromServer = err instanceof ApiError ? pickFields(err.fields, {}) : {};
@@ -71,6 +75,11 @@ export function EnquiryForm({ start }: { start: EnquiryStart }) {
           Your reference is <strong>{done.order_number}</strong>. We will send a quote on WhatsApp
           {PHONE ? ` or call you on the number you gave` : ""}. You pay an advance only after you approve it.
         </p>
+        {lost > 0 && (
+          <p className="alert error">
+            {lost === 1 ? "One picture" : `${lost} pictures`} did not upload. Please send {lost === 1 ? "it" : "them"} on WhatsApp and quote your reference.
+          </p>
+        )}
         <div className="row">
           <Link href="/track" className="btn primary">
             Track this enquiry
@@ -124,10 +133,25 @@ export function EnquiryForm({ start }: { start: EnquiryStart }) {
         <label htmlFor="budget">Budget (optional)</label>
         <input id="budget" name="budget" className="input" maxLength={100} placeholder="Approximate range in ₹" />
       </div>
+      <div className="field">
+        <label htmlFor="photos">Photos or a sketch (optional, up to {MAX_PHOTOS})</label>
+        <input
+          id="photos"
+          name="photos"
+          className="input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          aria-describedby="photos-note"
+          onChange={(e) => setPhotoNote((e.target.files?.length ?? 0) > MAX_PHOTOS ? `Only the first ${MAX_PHOTOS} will be sent.` : "")}
+        />
+        <p id="photos-note" className="small muted">
+          {photoNote || "JPG, PNG or WebP, up to 10 MB each."}
+        </p>
+      </div>
       <p className="small muted">
         We use your details only to reply to you; see our <Link href="/privacy">privacy policy</Link>.
       </p>
-      <p className="small muted">Have photos or a sketch? Send them on WhatsApp after you submit and quote your reference number.</p>
       {error && (
         <div className="alert error" role="alert">
           {error}

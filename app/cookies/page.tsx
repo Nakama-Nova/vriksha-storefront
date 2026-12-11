@@ -34,6 +34,18 @@ export default function CookiesPage() {
               <td>Until you empty the cart, place the order, or clear your browser data</td>
             </tr>
             <tr>
+              <td>The last few pieces you looked at</td>
+              <td>Local storage on this device</td>
+              <td>To suggest other pieces you may like</td>
+              <td>Until you clear your browser data</td>
+            </tr>
+            <tr>
+              <td>Your sign-in, if you sign in to an account</td>
+              <td>Local storage on this device</td>
+              <td>So you stay signed in</td>
+              <td>A week, or until you sign out</td>
+            </tr>
+            <tr>
               <td>A summary of the order you just placed</td>
               <td>Session storage on this device</td>
               <td>To show your order number and payment steps on the thank-you page</td>
@@ -43,7 +55,7 @@ export default function CookiesPage() {
         </table>
       </div>
       <p>
-        Both are needed for the cart and checkout to work, are never sent to anyone as a profile of you, and are not used for advertising or analytics. Because they are strictly necessary, we do not show a cookie banner.
+        These are only for the cart, checkout, your account and suggestions. They are never sent to anyone as a profile of you, and are not used for advertising or analytics, so we do not show a cookie banner.
       </p>
 
       <h2>What we do not do</h2>
