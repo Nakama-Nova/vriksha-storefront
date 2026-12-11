@@ -7,6 +7,7 @@ import { accountToken, deleteAccount, forgetAccount, getAccount, getMyOrders, ge
 import { dateText, rupees } from "@/lib/format";
 import { seenPieces } from "@/lib/seen";
 import { ProductCard } from "./ProductCard";
+import { GoogleSignIn } from "./GoogleSignIn";
 import { useHydrated } from "./FormErrors";
 
 const STATUS: Record<string, string> = {
@@ -64,6 +65,7 @@ function SignIn() {
 
   return (
     <div className="card stack" style={{ gap: 18, maxWidth: 460 }}>
+      {!sent && <GoogleSignIn />}
       {!sent ? (
         <form className="stack" style={{ gap: 14 }} onSubmit={send}>
           <p>Enter your email and we will send you a 6-digit code. There is no password to remember.</p>

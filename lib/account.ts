@@ -1,4 +1,4 @@
-// A shopper's account: sign in with an emailed code (no password). The server's sign-in lasts a week; it is kept
+// A shopper's account: sign in with an emailed code or with Google (no password). The server's sign-in lasts a week; it is kept
 // in this browser until then or until Sign out.
 
 import { ApiError, request, type Product, type PublicOrder } from "./api";
@@ -53,11 +53,22 @@ const post = (body: unknown): RequestInit => ({ method: "POST", headers: { "Cont
 
 export const requestCode = (email: string) => request<{ message: string }>("/account/request-code", post({ email }));
 
-/** `name` and `acceptTerms` are needed the first time only, when the code creates the account. */
-export async function signIn(email: string, code: string, name?: string, acceptTerms = false) {
-  const got = await request<{ access_token: string; expires_in: number }>("/account/verify", post({ email, code, name: name || undefined, accept_terms: acceptTerms }));
+type SignedIn = { access_token: string; expires_in: number };
+
+function keep(got: SignedIn) {
   localStorage.setItem(KEY, JSON.stringify({ token: got.access_token, until: Date.now() + got.expires_in * 1000 }));
   window.dispatchEvent(new Event(CHANGED));
+}
+
+/** `name` and `acceptTerms` are needed the first time only, when the code creates the account. */
+export async function signIn(email: string, code: string, name?: string, acceptTerms = false) {
+  const got = await request<SignedIn>("/account/verify", post({ email, code, name: name || undefined, accept_terms: acceptTerms }));
+  keep(got);
+}
+
+/** `credential` is what Google's button hands us. `acceptTerms` is needed the first time only. */
+export async function signInWithGoogle(credential: string, acceptTerms = false) {
+  keep(await request<SignedIn>("/account/google", post({ credential, accept_terms: acceptTerms })));
 }
 
 export const getAccount = () => signedIn<Account>("/account/me");
