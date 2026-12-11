@@ -57,13 +57,16 @@ export default function PrivacyPage() {
       <p>We use a few providers to run the shop. They handle your details only to provide their service to us:</p>
       <ul>
         <li>
-          <strong>Our hosting provider</strong> (Vercel), which serves this website and our order system, and keeps the technical logs mentioned above.
+          <strong>Our website host</strong> (Vercel), which serves this website and keeps the technical logs mentioned above.
         </li>
         <li>
-          <strong>Our database provider</strong> (Supabase), which stores orders and enquiries on servers in India (Mumbai).
+          <strong>Our cloud provider</strong> (Amazon Web Services), which runs our order system and stores orders, enquiries and accounts on servers in Sydney, Australia.
         </li>
         <li>
-          <strong>Our email provider</strong> (Brevo), which sends the emails about your order, and our newsletter, and holds the email addresses of people who subscribed.
+          <strong>Our email providers</strong>: Brevo sends the emails about your order and our newsletter, and holds the email addresses of people who subscribed. Zoho sends sign-in codes and carries the mail you write to us.
+        </li>
+        <li>
+          <strong>Our backup storage</strong> (Google Drive), which may hold a copy of our records, encrypted before it leaves our server.
         </li>
         <li>
           <strong>WhatsApp</strong>, if you choose to message us there, under WhatsApp&rsquo;s own privacy policy.
