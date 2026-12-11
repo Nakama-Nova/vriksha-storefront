@@ -259,6 +259,24 @@ export type EnquiryInput = {
 };
 export const sendEnquiry = (input: EnquiryInput) => request<PublicOrder>("/public/enquiry", JSON_POST(input));
 
+export const MAX_PHOTOS = 3;
+
+/** Attach pictures to a request, one at a time. Returns how many did not go through. */
+export async function sendEnquiryPhotos(orderNumber: string, phone: string, photos: File[]): Promise<number> {
+  let failed = 0;
+  for (const photo of photos.slice(0, MAX_PHOTOS)) {
+    const body = new FormData();
+    body.set("phone", phone);
+    body.set("file", photo);
+    try {
+      await request(`/public/orders/${encodeURIComponent(orderNumber)}/photos`, { method: "POST", body, cache: "no-store" });
+    } catch {
+      failed++;
+    }
+  }
+  return failed;
+}
+
 /** The phone goes in the query string only to the API (never into this site's URLs). */
 export const trackOrder = (orderNumber: string, phone: string) =>
   request<PublicOrder>(`/public/orders/${encodeURIComponent(orderNumber.trim())}?phone=${encodeURIComponent(phone)}`, NO_STORE);

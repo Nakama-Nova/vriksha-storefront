@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           <strong>When you place an order:</strong> your name, phone number, email (optional), delivery address, town and pincode, any note you add, and how you chose to pay. If you give an email address, we use it only to email you about this order.
         </li>
         <li>
-          <strong>When you send a custom-order enquiry:</strong> your name and phone number, and what you describe: the piece, wood, size, budget and any details you write.
+          <strong>When you send a custom-order enquiry:</strong> your name and phone number, and what you describe: the piece, wood, size, budget, any details you write and any photos you attach. Photos are seen only by our own staff.
         </li>
         <li>
           <strong>When you subscribe to our newsletter:</strong> your email address, the time you asked, and the time you confirmed. We email you a link first, and you are on the list only once you tap it.
