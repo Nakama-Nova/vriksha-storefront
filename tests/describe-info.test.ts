@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describe as readDescription } from "@/lib/describe";
-import { finishOptions, glance, mattressFit } from "@/lib/productInfo";
+import { finishOptions, glance, highlights, mattressFit, overview } from "@/lib/productInfo";
 import { ribbonText } from "@/lib/ribbon";
 import { product } from "./fixtures";
 
@@ -57,5 +57,20 @@ describe("ribbons", () => {
     expect(ribbonText("few_left")).toBe("Only a few left");
     expect(ribbonText("sparkly")).toBeNull();
     expect(ribbonText(null)).toBeNull();
+  });
+});
+
+describe("highlights and overview", () => {
+  it("uses what staff typed", () => {
+    const p = product({ highlights: ["Carved headboard"], specs: [{ label: "Wood", value: "Seasoned teak" }] });
+    expect(highlights(p, [])).toEqual(["Carved headboard"]);
+    expect(overview(p, []).filter((x) => x.label === "Wood")).toEqual([{ label: "Wood", value: "Seasoned teak" }]);
+  });
+
+  it("falls back to known facts, never reviews, discounts or warranty", () => {
+    const text = highlights(product({ highlights: [] }), []).join(" ");
+    expect(text).toContain("A teak piece");
+    expect(text).toContain("about 10 days");
+    expect(text).not.toMatch(/warranty|rating|% off|GST/i);
   });
 });

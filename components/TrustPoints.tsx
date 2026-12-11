@@ -25,8 +25,8 @@ const POINTS = [
   },
 ] as const;
 
-/** `bar` is a row for the home page; `list` is a compact stack for the product page. */
-export function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list"; only?: number[] }) {
+/** `bar` is a row for the home page; `list` is a compact stack; `icons` is titles only, side by side under the price. */
+export function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list" | "icons"; only?: number[] }) {
   const shown = only ? POINTS.filter((_, i) => only.includes(i)) : POINTS;
   return (
     <ul className={`trust trust-${variant}`}>
@@ -37,7 +37,7 @@ export function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list
           </svg>
           <span>
             <strong>{p.title}</strong>
-            <span className="muted small">{p.text}</span>
+            {variant !== "icons" && <span className="muted small">{p.text}</span>}
           </span>
         </li>
       ))}

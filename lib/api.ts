@@ -6,6 +6,8 @@ import { isOvernight, OVERNIGHT_NOTICE } from "./hours";
 
 export type Image = { url: string; alt: string | null };
 
+export type Spec = { label: string; value: string };
+
 export type Product = {
   slug: string;
   name: string;
@@ -18,6 +20,11 @@ export type Product = {
   wood_type: string | null;
   dimensions_mm: { l?: number; w?: number; h?: number } | null;
   category: string | null;
+  // Typed by staff, all optional (and absent until the backend that sends them is released)
+  highlights?: string[];
+  specs?: Spec[];
+  care_instructions?: string | null;
+  warranty?: string | null;
   images: Image[];
   renders: Image[]; // finished-piece render pictures
   model_url: string | null;
@@ -98,7 +105,7 @@ function messageFrom(body: unknown, status: number): string {
   return "Something went wrong. Please try again.";
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, init);
@@ -164,6 +171,13 @@ async function oneOrLastGood<T>(kept: Map<string, T>, slug: string, path: string
     throw err;
   }
 }
+
+/** Pieces to show next to the ones looked at: bought together, then alike, then best sellers. */
+export const getRecommended = (seen: string[], init: RequestInit = { cache: "no-store" }) =>
+  request<Product[]>(`/public/recommendations?limit=4&seen=${encodeURIComponent(seen.join(","))}`, init);
+
+/** The same for a product page, cached like the page; null when the server cannot say. */
+export const getRecommendedFor = (slug: string) => getRecommended([slug], REVALIDATE).catch(() => null);
 
 // ---- the Journal: posts written by the owner and managers (see the backend's /site/admin page) ----
 export type JournalCard = {
@@ -251,6 +265,24 @@ export type EnquiryInput = {
   budget?: string;
 };
 export const sendEnquiry = (input: EnquiryInput) => request<PublicOrder>("/public/enquiry", JSON_POST(input));
+
+export const MAX_PHOTOS = 3;
+
+/** Attach pictures to a request, one at a time. Returns how many did not go through. */
+export async function sendEnquiryPhotos(orderNumber: string, phone: string, photos: File[]): Promise<number> {
+  let failed = 0;
+  for (const photo of photos.slice(0, MAX_PHOTOS)) {
+    const body = new FormData();
+    body.set("phone", phone);
+    body.set("file", photo);
+    try {
+      await request(`/public/orders/${encodeURIComponent(orderNumber)}/photos`, { method: "POST", body, cache: "no-store" });
+    } catch {
+      failed++;
+    }
+  }
+  return failed;
+}
 
 /** The phone goes in the query string only to the API (never into this site's URLs). */
 export const trackOrder = (orderNumber: string, phone: string) =>

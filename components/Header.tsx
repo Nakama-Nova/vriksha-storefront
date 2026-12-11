@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/custom", label: "Custom orders" },
   { href: "/journal", label: "Journal" },
   { href: "/track", label: "Track order" },
+  { href: "/account", label: "My account" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
