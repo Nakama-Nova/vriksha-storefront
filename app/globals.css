@@ -1759,6 +1759,250 @@ model-viewer {
   }
 }
 
+
+/* ---- Heritage refresh: a temple-arch niche for the hero carvings, gold rules, gentle motion ---- */
+.hero {
+  background: radial-gradient(ellipse at 75% 20%, #f6e8c8, transparent 60%), var(--warm);
+}
+.hero-art {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  gap: clamp(12px, 3vw, 28px);
+  max-width: 100%;
+  padding: 48px clamp(12px, 4vw, 44px) 30px;
+  border: 2px solid var(--gold);
+  border-bottom-width: 6px;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  outline: 1px solid var(--gold);
+  outline-offset: 7px;
+}
+/* lamp light behind the carvings */
+.hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 38%, rgba(191, 131, 11, 0.32), transparent 68%);
+}
+.hero ~ .section h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.cats .card {
+  border: 1px solid var(--line);
+  border-radius: 140px 140px var(--radius) var(--radius);
+  text-align: center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Page opens: words rise in turn, then the carvings */
+  .hero .stack > *,
+  .hero-art img,
+  .shelf li {
+    animation: rise 0.7s ease-out backwards;
+  }
+  .hero .stack > :nth-child(2),
+  .shelf li:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .hero .stack > :nth-child(3),
+  .shelf li:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .hero .stack > :nth-child(4),
+  .shelf li:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .hero .stack > :nth-child(5),
+  .shelf li:nth-child(n + 5) {
+    animation-delay: 0.4s;
+  }
+  .hero-art img {
+    animation-duration: 1s;
+    animation-delay: 0.25s;
+  }
+  .hero-art img + img {
+    animation-delay: 0.45s;
+  }
+  .hero-art::before {
+    animation: lamp 5s ease-in-out infinite alternate;
+  }
+
+  /* Hover: `transform` here, `translate` in the reveals, so the two never fight */
+  .btn,
+  .cats .card,
+  .card-img img {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+  .btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .cats .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(58, 27, 4, 0.16);
+  }
+  .cats .card:hover .card-img img {
+    transform: scale(1.06);
+  }
+
+  /* Reveal on scroll. Browsers without scroll timelines simply show everything. */
+  @supports (animation-timeline: view()) {
+    .hero ~ * h2,
+    .trust-bar > li,
+    .cats > *,
+    .grid-products > *,
+    .how > li,
+    .workshop > *,
+    .voice,
+    .cta-band .wrap {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes lamp {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* Home: the showcase. A dark hall, each carving lit on its own plinth; the one in the middle comes forward. */
+.showcase {
+  background: radial-gradient(ellipse at 50% 35%, #5a3210, #1c0d02 72%);
+  color: var(--warm);
+}
+.showcase h2 {
+  color: var(--warm);
+}
+.showcase .eyebrow {
+  color: var(--gold);
+}
+.showcase .btn.outline {
+  color: var(--warm);
+  border-radius: 999px;
+}
+.showcase .btn.outline:hover {
+  background: rgba(191, 131, 11, 0.25);
+}
+.carousel {
+  --h: clamp(280px, min(80vw, 56vh), 520px);
+  --item: min(78vw, 440px);
+  list-style: none;
+  margin: 0;
+  padding: 12px calc(50% - var(--item) / 2) 8px;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.carousel li {
+  flex: 0 0 var(--item);
+  scroll-snap-align: center;
+}
+.carousel figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.carousel img {
+  position: relative;
+  z-index: 1;
+  width: 92%;
+  height: var(--h);
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+}
+.carousel img.finish-cutout {
+  filter: brightness(1.18) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55)); /* the photos were taken in evening light */
+}
+.finishes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.finishes button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(191, 131, 11, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--warm);
+  font: 500 0.85rem var(--body);
+  cursor: pointer;
+}
+.finishes button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--text);
+}
+.showcase-note {
+  text-align: center;
+  color: var(--line);
+}
+.hero-note {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+/* plinth */
+.carousel figcaption {
+  width: 100%;
+  margin-top: -14px;
+  padding-top: 34px;
+  font: 600 1.35rem var(--heading);
+  background: radial-gradient(ellipse 46% 18px at 50% 14px, rgba(232, 180, 70, 0.55), transparent 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .carousel img {
+    animation: finish-in 0.5s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .carousel li {
+      animation: spotlight linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes finish-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes spotlight {
+  0%,
+  100% {
+    opacity: 0.3;
+    scale: 0.72;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 /* ---- Product listing layout: photos | details | buy box ---- */
 .pd {
   display: grid;
