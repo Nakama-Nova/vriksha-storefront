@@ -26,6 +26,9 @@ export default function PrivacyPage() {
           <strong>When you track an order:</strong> the order number and the phone number you used. We use them only to find your order.
         </li>
         <li>
+          <strong>When you sign in to an account:</strong> your email address, and the name and phone number you give. Your account shows the orders placed with that email. You can delete it at any time on the My account page; the order records themselves are kept.
+        </li>
+        <li>
           <strong>When you message us on WhatsApp or by phone or email:</strong> whatever you send us, including photos or sketches.
         </li>
         <li>
@@ -33,7 +36,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        We do <strong>not</strong> collect card or bank details. You pay by UPI to our UPI ID, in cash on delivery where we offer it, or online through Razorpay where your order offers it. With UPI the payment happens in your own app and bank. With Razorpay you enter your details in Razorpay&apos;s own window, under their privacy policy; we receive the amount and a payment reference. There are no customer accounts or passwords. We do not use advertising or tracking tools (see the <Link href="/cookies">cookie policy</Link>).
+        We do <strong>not</strong> collect card or bank details. You pay by UPI to our UPI ID, in cash on delivery where we offer it, or online through Razorpay where your order offers it. With UPI the payment happens in your own app and bank. With Razorpay you enter your details in Razorpay&apos;s own window, under their privacy policy; we receive the amount and a payment reference. An account is optional and has no password: we email you a code. We do not use advertising or tracking tools (see the <Link href="/cookies">cookie policy</Link>).
       </p>
 
       <h2>Why we use it</h2>
@@ -47,6 +50,7 @@ export default function PrivacyPage() {
         <li>To keep the website secure and to stop misuse, such as repeated automated orders.</li>
         <li>To count visits so we can see which pieces and pages people look at and where they stop. Each page opened, and a few actions (such as adding to the cart), add one to a daily total on our own server. We store no cookie, address, device or other identifier with it, so we cannot tell visitors apart or follow anyone, and no outside analytics service is used. If your browser sends &ldquo;Do Not Track&rdquo; or Global Privacy Control, we count nothing from you.</li>
       </ul>
+      <p>To suggest pieces you may like, your browser keeps a short list of the ones you looked at and sends it to us when it asks for suggestions. We do not store it. If you are signed in, suggestions also use what you have ordered.</p>
       <p>We do not sell your details, and we do not use them for marketing unless you ask us to keep you informed.</p>
 
       <h2>Who else handles it</h2>
