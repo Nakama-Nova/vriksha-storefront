@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/lib/api";
-import { rupees } from "@/lib/format";
+import { rupees, sizeSummary } from "@/lib/format";
 import { ribbonText } from "@/lib/ribbon";
 import { Photo } from "./Photo";
 
@@ -9,6 +9,8 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   const ready = !product.made_to_order && product.in_stock;
   const ribbon = ribbonText(product.ribbon);
   const facts = [product.wood_type, product.category].filter(Boolean).join(" · ");
+  const size = sizeSummary(product.dimensions_mm);
+  const point = product.highlights?.[0];
   return (
     <Link href={`/shop/${product.slug}`} className="product-card">
       <div className="pc-media">
@@ -29,13 +31,16 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         )}
       </div>
       <h3>{product.name}</h3>
-      {facts && <p className="small muted">{facts}</p>}
+      <p className="small muted">{["Vriksha Studios", facts].filter(Boolean).join(" · ")}</p>
+      {size && <p className="small">Size: {size}</p>}
+      {point && <p className="small muted pc-point">{point}</p>}
       <div className="row between pc-foot">
-        <span className="price">{rupees(product.price)}</span>
+        <span className="price pc-price">{rupees(product.price)}</span>
         <span className="pc-cta" aria-hidden="true">
           View piece →
         </span>
       </div>
+      <p className="small muted">Delivered by our own team</p>
     </Link>
   );
 }

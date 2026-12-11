@@ -1,9 +1,10 @@
 // Facts pulled from a product's description and record, for the "at a glance" strip and the customise box.
 // The description is typed by staff (see lib/describe.ts), so everything here is read defensively.
 
-import type { Product } from "./api";
+import type { Product, Spec } from "./api";
 import type { DescBlock } from "./describe";
 import { sizeSummary } from "./format";
+import { POLICY } from "./legal";
 
 const facts = (blocks: DescBlock[]) => blocks.flatMap((b) => (b.kind === "facts" ? b.items : []));
 const fact = (blocks: DescBlock[], label: RegExp) => facts(blocks).find((f) => label.test(f.label))?.value ?? null;
@@ -49,6 +50,31 @@ export function glance(p: Product, blocks: DescBlock[]): Glance[] {
     value: p.made_to_order ? `To order in our workshop${p.lead_time_days ? `, about ${p.lead_time_days} days` : ""}` : "Ready to ship",
   });
   return out;
+}
+
+/** The bullets under "About this piece": the staff's own, or else plain statements of what the record and policy pages already say. */
+export function highlights(p: Product, blocks: DescBlock[]): string[] {
+  if (p.highlights?.length) return p.highlights;
+  const out: string[] = [];
+  const kind = p.item_type === "sculpture" ? "carving" : "piece";
+  if (p.wood_type) out.push(`A ${p.wood_type.toLowerCase()} ${kind} from the Vriksha Studios workshop.`);
+  const size = sizeSummary(p.dimensions_mm);
+  if (size) out.push(`Measures ${size}.`);
+  const finishes = finishOptions(blocks);
+  if (finishes.length) out.push(`Choose your finish: ${finishes.join(" or ")}.`);
+  if (p.made_to_order) out.push(`Made to order for you${p.lead_time_days ? `, in about ${p.lead_time_days} days from your advance` : ""}.`);
+  else if (p.in_stock) out.push("In stock: we agree a delivery day with you when we confirm your order.");
+  out.push("Want another size, wood or finish? Ask us for a custom version.");
+  out.push(`Delivered by our own team. Tell us within ${POLICY.reportWithinHours} hours if anything is wrong and we put it right.`);
+  return out;
+}
+
+/** The short table beside the photo. What staff typed wins over what is worked out here. */
+export function overview(p: Product, blocks: DescBlock[], limit = 7): Spec[] {
+  const typed = p.specs ?? [];
+  const has = new Set(typed.map((s) => s.label.toLowerCase()));
+  const known = [{ label: "Brand", value: "Vriksha Studios" }, ...glance(p, blocks)].filter((g) => !has.has(g.label.toLowerCase()));
+  return [...known, ...typed].slice(0, limit);
 }
 
 // General care for solid wood. TODO owner: confirm or edit these before relying on them.

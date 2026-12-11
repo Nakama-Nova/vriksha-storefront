@@ -13,7 +13,8 @@ import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } fr
 import { SITE_URL, whatsappUrl } from "@/lib/config";
 import { describe } from "@/lib/describe";
 import { rupees, sizeRows, sizeSummary } from "@/lib/format";
-import { CARE, finishOptions, glance } from "@/lib/productInfo";
+import { POLICY } from "@/lib/legal";
+import { CARE, finishOptions, highlights, overview } from "@/lib/productInfo";
 import { ribbonText } from "@/lib/ribbon";
 import { relatedTo } from "@/lib/shop";
 import { Seen } from "@/components/Seen";
@@ -49,11 +50,21 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
   const desc = describe(p.short_desc, p.name);
   const ready = !p.made_to_order && p.in_stock;
   const sizeLine = sizeSummary(p.dimensions_mm);
-  const specs: [string, string][] = [];
-  specs.push(["Type", p.item_type === "sculpture" ? "Sculpture" : "Furniture"]);
-  if (p.wood_type) specs.push(["Wood", p.wood_type]);
-  for (const r of sizeRows(p.dimensions_mm)) specs.push([r.label, r.value]);
-  if (p.category) specs.push(["Category", p.category]);
+  const sculpture = p.item_type === "sculpture";
+  const details: [string, string][] = [
+    ["Brand", "Vriksha Studios"],
+    ["Type", sculpture ? "Sculpture" : "Furniture"],
+    ...(p.category ? [["Category", p.category] as [string, string]] : []),
+    ...(p.wood_type ? [["Wood", p.wood_type] as [string, string]] : []),
+    ...(p.specs ?? []).map((x) => [x.label, x.value] as [string, string]),
+  ];
+  const measures = sizeRows(p.dimensions_mm).map((r) => [r.label, r.value] as [string, string]);
+  const care = p.care_instructions?.split("\n").map((l) => l.trim()).filter(Boolean);
+  const availability = p.made_to_order
+    ? `Made to order${p.lead_time_days ? `, about ${p.lead_time_days} days` : ""}`
+    : p.in_stock
+      ? "In stock, ready to ship"
+      : "Out of stock";
   const ask = whatsappUrl(`Hello, I would like to know more about "${p.name}" (${SITE_URL}/shop/${p.slug}).`);
 
   // Structured data so Google can show price and availability
@@ -91,75 +102,138 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, crumbs]).replace(/</g, "\\u003c") }} />
       <div className="wrap stack" style={{ gap: 24 }}>
         <p className="small muted">
-          <Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / {p.name}
+          <Link href="/">Home</Link> / <Link href="/shop">Shop</Link>
+          {p.category && (
+            <>
+              {" "}
+              / <Link href={`/shop?category=${encodeURIComponent(p.category)}`}>{p.category}</Link>
+            </>
+          )}{" "}
+          / {p.name}
         </p>
-        <div className="product">
-          <ProductGallery images={[...p.images, ...p.renders]} modelUrl={p.model_url} name={p.name} />
-          <div className="stack" style={{ gap: 18 }}>
-            <div className="row" style={{ gap: 8 }}>
-              {ribbonText(p.ribbon) && <span className={`ribbon-chip ribbon-${p.ribbon}`}>{ribbonText(p.ribbon)}</span>}
-              {p.made_to_order && (
-                <span className="chip">Made to order{p.lead_time_days ? ` · about ${p.lead_time_days} days` : ""}</span>
-              )}
-              {ready && <span className="chip ok">Ready to ship</span>}
-              {p.wood_type && <span className="chip">{p.wood_type}</span>}
-            </div>
-            <h1 style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}>{p.name}</h1>
-            <div className="stack" style={{ gap: 4 }}>
-              <p className="price-big">{rupees(p.price)}</p>
-              <p className="small muted">
-                {p.made_to_order && p.lead_time_days
-                  ? `Built for you in about ${p.lead_time_days} days, counted from your advance. `
-                  : ""}
-                Any delivery charge is told to you before you pay.
-              </p>
-            </div>
-            {sizeLine && (
-              <p className="size-line">
-                <strong>Size:</strong> {sizeLine}
-              </p>
-            )}
-            {desc.intro && <p className="lead-text">{desc.intro}</p>}
-            <AddToCart product={p} />
-            <DeliveryCheck />
-            <TrustPoints variant="list" />
+        <div className="pd">
+          <div className="pd-gallery">
+            <ProductGallery images={[...p.images, ...p.renders]} modelUrl={p.model_url} name={p.name} />
           </div>
-        </div>
 
-        <section aria-label="At a glance" className="glance">
-          {glance(p, desc.blocks).map((g) => (
-            <div key={g.label}>
-              <span className="muted small">{g.label}</span>
-              <strong>{g.value}</strong>
-            </div>
-          ))}
-        </section>
+          <div className="pd-head stack" style={{ gap: 10 }}>
+            <h1>{p.name}</h1>
+            <p className="small">
+              <Link href="/about">By Vriksha Studios: our workshop and family craft</Link>
+            </p>
+            {(ribbonText(p.ribbon) || p.made_to_order || ready) && (
+              <div className="row" style={{ gap: 8 }}>
+                {ribbonText(p.ribbon) && <span className={`ribbon-chip ribbon-${p.ribbon}`}>{ribbonText(p.ribbon)}</span>}
+                {p.made_to_order && <span className="chip">Made to order</span>}
+                {ready && <span className="chip ok">Ready to ship</span>}
+              </div>
+            )}
+            <hr className="pd-rule" />
+            <p className="price-big">{rupees(p.price)}</p>
+            <p className="small muted">Any delivery charge is told to you before you pay.</p>
+          </div>
 
-        <Customise piece={p.name} finishes={finishOptions(desc.blocks)} size={sizeLine} wood={p.wood_type} />
-
-        <section className="detail-grid" aria-labelledby="about">
-          <div className="stack" style={{ gap: 14 }}>
-            <h2 id="about">About this piece</h2>
-            <ProductDescription blocks={desc.blocks} hide={p.dimensions_mm ? /^dimensions/i : undefined} />
-            <dl className="specs" style={{ margin: 0 }}>
-              {specs.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
+          <div className="pd-body stack" style={{ gap: 18 }}>
+            <TrustPoints variant="icons" />
+            <dl className="overview">
+              {overview(p, desc.blocks).map((x) => (
+                <div key={x.label}>
+                  <dt>{x.label}</dt>
+                  <dd>{x.value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="small muted">Wood is a natural material, so grain and colour differ from piece to piece.</p>
+            <section className="stack pd-about" aria-labelledby="about" style={{ gap: 10 }}>
+              <h2 id="about">About this piece</h2>
+              <ul>
+                {highlights(p, desc.blocks).map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <a className="small" href="#information">
+                See all product information
+              </a>
+            </section>
           </div>
-          <div className="card warm stack" style={{ gap: 12, alignSelf: "start" }}>
-            <h2 style={{ fontSize: "1.5rem" }}>Looking after it</h2>
-            <ul className="tick">
-              {CARE[p.item_type === "sculpture" ? "sculpture" : "furniture"].map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+
+          <div className="pd-buy card stack" style={{ gap: 14 }}>
+            <p className="price-big">{rupees(p.price)}</p>
+            <p className={`pd-stock${p.made_to_order || p.in_stock ? "" : " out"}`}>{availability}</p>
+            <DeliveryCheck />
+            <AddToCart product={p} />
+            <dl className="pd-sold small">
+              <dt>Made by</dt>
+              <dd>Vriksha Studios</dd>
+              <dt>Delivery</dt>
+              <dd>Our own team</dd>
+              <dt>Payment</dt>
+              <dd>After we call to confirm</dd>
+            </dl>
+            {ask ? (
+              <a className="btn outline" href={ask} target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+              </a>
+            ) : (
+              <Link className="btn outline" href="/custom">
+                Ask us a question
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {(desc.intro || desc.blocks.length > 0) && (
+          <section className="stack pd-section" aria-labelledby="description" style={{ gap: 12 }}>
+            <h2 id="description">Product description</h2>
+            {desc.intro && <p className="lead-text">{desc.intro}</p>}
+            <ProductDescription blocks={desc.blocks} hide={p.dimensions_mm ? /^dimensions/i : undefined} />
+          </section>
+        )}
+
+        <section className="stack pd-section" aria-labelledby="information" style={{ gap: 12 }}>
+          <h2 id="information">Product information</h2>
+          <div className="info-grid">
+            <details className="info" open>
+              <summary>Item details</summary>
+              <SpecList rows={details} />
+            </details>
+            {measures.length > 0 && (
+              <details className="info" open>
+                <summary>Measurements</summary>
+                <SpecList rows={measures} />
+              </details>
+            )}
+            <details className="info" open>
+              <summary>Materials and care</summary>
+              <ul className="tick">
+                {(care?.length ? care : CARE[sculpture ? "sculpture" : "furniture"]).map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <p className="small muted">Wood is a natural material, so grain and colour differ from piece to piece.</p>
+            </details>
+            <details className="info" open>
+              <summary>{p.warranty ? "Warranty and returns" : "Returns"}</summary>
+              {p.warranty && <p>{p.warranty}</p>}
+              <p>
+                Tell us within {POLICY.reportWithinHours} hours of delivery, with photos, if anything is wrong and we will repair it, replace it or refund it. See{" "}
+                <Link href="/refunds">cancellations and refunds</Link>.
+              </p>
+            </details>
           </div>
         </section>
+
+        <section className="card warm stack pd-maker" aria-labelledby="maker" style={{ gap: 12 }}>
+          <h2 id="maker">From our workshop</h2>
+          <p>
+            Our family&rsquo;s woodworking began in 1978, when Moorpa Subramanyam (Achari) set up the workshop&rsquo;s carving tradition. Today Vriksha Studios carries it on across three generations of craft: temple replicas, wood
+            carvings, furniture and custom woodwork.
+          </p>
+          <p>
+            <Link href="/about">Read our story</Link>
+          </p>
+        </section>
+
+        <Customise piece={p.name} finishes={finishOptions(desc.blocks)} size={sizeLine} wood={p.wood_type} />
 
         <section className="stack" aria-labelledby="buying" style={{ gap: 14 }}>
           <h2 id="buying">Delivery, payment and returns</h2>
@@ -192,18 +266,6 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
         <ProductQA product={p} />
 
-        <div className="row">
-          {ask ? (
-            <a className="btn outline" href={ask} target="_blank" rel="noopener noreferrer">
-              Still unsure? Ask on WhatsApp
-            </a>
-          ) : (
-            <Link className="btn outline" href="/custom">
-              Still unsure? Send us a question
-            </Link>
-          )}
-        </div>
-
         <Seen slug={p.slug} />
 
         {related.length > 0 && (
@@ -218,5 +280,18 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
         )}
       </div>
     </section>
+  );
+}
+
+function SpecList({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="specs" style={{ margin: 0 }}>
+      {rows.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
