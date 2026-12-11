@@ -9,7 +9,7 @@ import { ProductQA } from "@/components/ProductQA";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductGallery } from "@/components/ProductGallery";
 import { TrustPoints } from "@/components/TrustPoints";
-import { getCatalog, getProduct, mediaUrl, shareImageUrl } from "@/lib/api";
+import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } from "@/lib/api";
 import { SITE_URL, whatsappUrl } from "@/lib/config";
 import { describe } from "@/lib/describe";
 import { rupees, sizeRows, sizeSummary } from "@/lib/format";
@@ -17,6 +17,7 @@ import { POLICY } from "@/lib/legal";
 import { CARE, finishOptions, highlights, overview } from "@/lib/productInfo";
 import { ribbonText } from "@/lib/ribbon";
 import { relatedTo } from "@/lib/shop";
+import { Seen } from "@/components/Seen";
 
 export const revalidate = 60;
 
@@ -41,9 +42,10 @@ export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promis
 
 export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
   const { slug } = await props.params;
-  const [p, catalog] = await Promise.all([getProduct(slug), getCatalog()]);
+  const [p, catalog, picked] = await Promise.all([getProduct(slug), getCatalog(), getRecommendedFor(slug)]);
   if (!p) notFound();
-  const related = catalog ? relatedTo(p, catalog) : [];
+  // an older server has no suggestions of its own: fall back to the pieces that look alike
+  const related = picked?.length ? picked : catalog ? relatedTo(p, catalog) : [];
 
   const desc = describe(p.short_desc, p.name);
   const ready = !p.made_to_order && p.in_stock;
@@ -264,9 +266,11 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
         <ProductQA product={p} />
 
+        <Seen slug={p.slug} />
+
         {related.length > 0 && (
           <div className="related stack" style={{ gap: 20, marginTop: 24 }}>
-            <h2>More like this</h2>
+            <h2>You may also like</h2>
             <div className="grid-products">
               {related.map((r) => (
                 <ProductCard key={r.slug} product={r} />
