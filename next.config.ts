@@ -30,13 +30,13 @@ const apiOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com https://checkout.razorpay.com",
-  "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com https://checkout.razorpay.com https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   `img-src 'self' data: blob: ${apiOrigin}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob: ${apiOrigin} https://www.gstatic.com https://api.razorpay.com https://lumberjack.razorpay.com`,
+  `connect-src 'self' data: blob: ${apiOrigin} https://www.gstatic.com https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
   // Video players for the home banner. Their frames are only created after a visitor presses play (components/BannerMedia.tsx).
-  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://api.razorpay.com https://checkout.razorpay.com",
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com/gsi/",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

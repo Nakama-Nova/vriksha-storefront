@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           <strong>When you track an order:</strong> the order number and the phone number you used. We use them only to find your order.
         </li>
         <li>
-          <strong>When you sign in to an account:</strong> your email address, and the name and phone number you give. Your account shows the orders placed with that email. You can delete it at any time on the My account page; the order records themselves are kept.
+          <strong>When you sign in to an account:</strong> your email address, and the name and phone number you give. If you choose Continue with Google, Google tells us your email address and name; we never see your Google password. Your account shows the orders placed with that email. You can delete it at any time on the My account page; the order records themselves are kept.
         </li>
         <li>
           <strong>When you message us on WhatsApp or by phone or email:</strong> whatever you send us, including photos or sketches.
