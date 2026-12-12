@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Terms of sale" };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <LegalPage
       title="Terms of sale"

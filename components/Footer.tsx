@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PHONE, WHATSAPP } from "@/lib/config";
 import { POLICY_LINKS } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 import { NewsletterForm } from "./NewsletterForm";
 
-export function Footer() {
+export async function Footer() {
+  const { shop, whatsapp } = await getSite();
   return (
     <footer className="footer">
       <div className="wrap">
@@ -14,7 +15,7 @@ export function Footer() {
           </span>
           <span className="brand-name">Vriksha Studios</span>
           <p className="small">Wood furniture and carved art, made in our own workshops.</p>
-          {(PHONE || WHATSAPP) && <p className="small">{PHONE || `WhatsApp +${WHATSAPP}`}</p>}
+          {(shop.phone || whatsapp) && <p className="small">{shop.phone || `WhatsApp +${whatsapp}`}</p>}
         </div>
         <div className="row" style={{ gap: 56, alignItems: "flex-start" }}>
           <div>

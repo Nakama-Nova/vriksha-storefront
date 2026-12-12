@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Delivery policy" };
 
-export default function DeliveryPage() {
+export default async function DeliveryPage() {
+  const { policy: POLICY } = await getSite();
   return (
     <LegalPage
       title="Delivery policy"

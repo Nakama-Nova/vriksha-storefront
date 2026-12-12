@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Product } from "@/lib/api";
-import { POLICY } from "@/lib/legal";
 
 /** Answers drawn from the shop's own policy pages (see /faq, /delivery, /terms, /refunds). Change those and these together. */
-export function ProductQA({ product: p }: { product: Product }) {
+export function ProductQA({ product: p, reportHours }: { product: Product; reportHours: number }) {
   const items: { q: string; a: React.ReactNode }[] = [
     {
       q: p.made_to_order ? "How long will this take to make?" : "When can I get it?",
@@ -44,7 +43,7 @@ export function ProductQA({ product: p }: { product: Product }) {
       q: "What if something is wrong when it arrives?",
       a: (
         <>
-          Tell us within {POLICY.reportWithinHours} hours with photos and we will repair it, replace it or refund it. See <Link href="/refunds">cancellations and refunds</Link>.
+          Tell us within {reportHours} hours with photos and we will repair it, replace it or refund it. See <Link href="/refunds">cancellations and refunds</Link>.
         </>
       ),
     },

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite, type Site } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Questions and answers" };
 
-const QA: { q: string; a: ReactNode }[] = [
+const questions = ({ shop: SHOP, policy: POLICY }: Site): { q: string; a: ReactNode }[] => [
   {
     q: "Where do you deliver?",
     a: (
@@ -81,7 +81,8 @@ const QA: { q: string; a: ReactNode }[] = [
   },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const QA = questions(await getSite());
   return (
     <LegalPage title="Questions and answers" intro="The things people ask us most. If yours is not here, write or call and we will answer.">
       <div className="stack" style={{ gap: 10 }}>

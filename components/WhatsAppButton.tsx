@@ -1,12 +1,14 @@
 ﻿import { whatsappUrl } from "@/lib/config";
+import { getSite } from "@/lib/settings";
 
 /**
- * A round "chat with us" button on every page. Shows nothing until the shop's WhatsApp number is set (NEXT_PUBLIC_WHATSAPP).
+ * A round "chat with us" button on every page. Shows nothing until the shop's WhatsApp number is set.
  * Keep this a plain server component: making it a client component (to count taps) stopped pages from becoming
  * interactive once the number was set. Taps are counted by the click listener in components/PageViews.tsx instead.
  */
-export function WhatsAppButton() {
-  const href = whatsappUrl("Hello Vriksha Studios, I have a question.");
+export async function WhatsAppButton() {
+  const { shop, whatsapp } = await getSite();
+  const href = whatsappUrl(`Hello ${shop.name}, I have a question.`, whatsapp);
   if (!href) return null;
   return (
     <a className="wa-float" href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
