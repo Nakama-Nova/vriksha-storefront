@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getTexts } from "@/lib/api";
 import { PHONE, WHATSAPP } from "@/lib/config";
 import { POLICY_LINKS } from "@/lib/legal";
+import { say } from "@/lib/words";
 import { NewsletterForm } from "./NewsletterForm";
 
-export function Footer() {
+export async function Footer() {
+  const texts = await getTexts();
   return (
     <footer className="footer">
       <div className="wrap">
@@ -13,7 +16,7 @@ export function Footer() {
             <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} />
           </span>
           <span className="brand-name">Vriksha Studios</span>
-          <p className="small">Wood furniture and carved art, made in our own workshops.</p>
+          <p className="small">{say(texts, "footer.line", "Wood furniture and carved art, made in our own workshops.")}</p>
           {(PHONE || WHATSAPP) && <p className="small">{PHONE || `WhatsApp +${WHATSAPP}`}</p>}
         </div>
         <div className="row" style={{ gap: 56, alignItems: "flex-start" }}>
