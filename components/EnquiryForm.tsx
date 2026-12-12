@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type PublicOrder } from "@/lib/api";
-import { PHONE, whatsappUrl } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
 import { trackEvent } from "@/lib/track";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
 import { check, pickFields, rules } from "@/lib/formErrors";
@@ -20,7 +20,7 @@ const RULES = {
 /** What a product page's "Ask for a custom version" link filled in (read on the server, see app/custom/page.tsx). */
 export type EnquiryStart = { piece: string; finish: string; wood: string; size: string };
 
-export function EnquiryForm({ start }: { start: EnquiryStart }) {
+export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart; whatsapp: string; canCall: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { errors, setErrors, onInput, show } = useFieldErrors(ORDER);
@@ -67,13 +67,13 @@ export function EnquiryForm({ start }: { start: EnquiryStart }) {
   }
 
   if (done) {
-    const wa = whatsappUrl(`Hello, I sent a custom order enquiry (${done.order_number}).`);
+    const wa = whatsappUrl(`Hello, I sent a custom order enquiry (${done.order_number}).`, whatsapp);
     return (
       <div className="card warm stack" role="status">
         <h2>Thank you, we have your enquiry.</h2>
         <p>
           Your reference is <strong>{done.order_number}</strong>. We will send a quote on WhatsApp
-          {PHONE ? ` or call you on the number you gave` : ""}. You pay an advance only after you approve it.
+          {canCall ? ` or call you on the number you gave` : ""}. You pay an advance only after you approve it.
         </p>
         {lost > 0 && (
           <p className="alert error">

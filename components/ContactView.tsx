@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { PHONE, WHATSAPP, whatsappUrl } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
+import { getSite } from "@/lib/settings";
 import { say, type Texts } from "@/lib/words";
 
-export function ContactView({ texts }: { texts: Texts }) {
-  const wa = whatsappUrl("Hello, I would like to know more about your furniture.");
+export async function ContactView({ texts }: { texts: Texts }) {
+  const { shop, whatsapp } = await getSite();
+  const wa = whatsappUrl("Hello, I would like to know more about your furniture.", whatsapp);
   return (
     <section className="section">
       <div className="wrap stack" style={{ gap: 24, maxWidth: 720 }}>
@@ -15,20 +17,20 @@ export function ContactView({ texts }: { texts: Texts }) {
               <strong>Workshop:</strong> {texts["contact.address"]}
             </p>
           )}
-          {PHONE && (
+          {shop.phone && (
             <p>
-              <strong>Phone:</strong> <a href={`tel:${PHONE.replace(/\s/g, "")}`}>{PHONE}</a>
+              <strong>Phone:</strong> <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
             </p>
           )}
-          {WHATSAPP && wa && (
+          {wa && (
             <p>
               <strong>WhatsApp:</strong>{" "}
               <a href={wa} target="_blank" rel="noopener noreferrer">
-                +{WHATSAPP}
+                +{whatsapp}
               </a>
             </p>
           )}
-          {!PHONE && !WHATSAPP && <p>Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply.</p>}
+          {!shop.phone && !whatsapp && <p>Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply.</p>}
         </div>
         <div className="row">
           <Link href="/custom" className="btn primary">

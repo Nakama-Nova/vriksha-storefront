@@ -13,7 +13,7 @@ import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } fr
 import { SITE_URL, whatsappUrl } from "@/lib/config";
 import { describe } from "@/lib/describe";
 import { rupees, sizeRows, sizeSummary } from "@/lib/format";
-import { POLICY } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 import { CARE, finishOptions, highlights, overview } from "@/lib/productInfo";
 import { ribbonText } from "@/lib/ribbon";
 import { relatedTo } from "@/lib/shop";
@@ -42,7 +42,7 @@ export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promis
 
 export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
   const { slug } = await props.params;
-  const [p, catalog, picked] = await Promise.all([getProduct(slug), getCatalog(), getRecommendedFor(slug)]);
+  const [p, catalog, picked, { policy, whatsapp }] = await Promise.all([getProduct(slug), getCatalog(), getRecommendedFor(slug), getSite()]);
   if (!p) notFound();
   // an older server has no suggestions of its own: fall back to the pieces that look alike
   const related = picked?.length ? picked : catalog ? relatedTo(p, catalog) : [];
@@ -65,7 +65,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
     : p.in_stock
       ? "In stock, ready to ship"
       : "Out of stock";
-  const ask = whatsappUrl(`Hello, I would like to know more about "${p.name}" (${SITE_URL}/shop/${p.slug}).`);
+  const ask = whatsappUrl(`Hello, I would like to know more about "${p.name}" (${SITE_URL}/shop/${p.slug}).`, whatsapp);
 
   // Structured data so Google can show price and availability
   const jsonLd = {
@@ -146,7 +146,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
             <section className="stack pd-about" aria-labelledby="about" style={{ gap: 10 }}>
               <h2 id="about">About this piece</h2>
               <ul>
-                {highlights(p, desc.blocks).map((h) => (
+                {highlights(p, desc.blocks, policy.reportWithinHours).map((h) => (
                   <li key={h}>{h}</li>
                 ))}
               </ul>
@@ -215,7 +215,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
               <summary>{p.warranty ? "Warranty and returns" : "Returns"}</summary>
               {p.warranty && <p>{p.warranty}</p>}
               <p>
-                Tell us within {POLICY.reportWithinHours} hours of delivery, with photos, if anything is wrong and we will repair it, replace it or refund it. See{" "}
+                Tell us within {policy.reportWithinHours} hours of delivery, with photos, if anything is wrong and we will repair it, replace it or refund it. See{" "}
                 <Link href="/refunds">cancellations and refunds</Link>.
               </p>
             </details>
@@ -256,7 +256,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
             <li>
               <span className="num">4</span>
               <strong>We deliver and set it up</strong>
-              <span className="muted small">With our own team. Tell us within 48 hours if anything is wrong and we put it right.</span>
+              <span className="muted small">With our own team. Tell us within {policy.reportWithinHours} hours if anything is wrong and we put it right.</span>
             </li>
           </ol>
           <p className="small muted">
@@ -264,7 +264,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
           </p>
         </section>
 
-        <ProductQA product={p} />
+        <ProductQA product={p} reportHours={policy.reportWithinHours} />
 
         <Seen slug={p.slug} />
 

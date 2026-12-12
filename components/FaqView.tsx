@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite, type Site } from "@/lib/settings";
 import { questions, type Texts } from "@/lib/words";
 
-const QA: { q: string; a: ReactNode }[] = [
+const usual = ({ shop: SHOP, policy: POLICY }: Site): { q: string; a: ReactNode }[] => [
   {
     q: "Where do you deliver?",
     a: (
@@ -80,9 +80,9 @@ const QA: { q: string; a: ReactNode }[] = [
 ];
 
 /** The owner's own questions replace the built-in ones once any are typed in the desktop app. */
-export function FaqView({ texts }: { texts: Texts }) {
+export async function FaqView({ texts }: { texts: Texts }) {
   const own = questions(texts["faq.list"] ?? "");
-  const list: { q: string; a: ReactNode }[] = own.length ? own : QA;
+  const list: { q: string; a: ReactNode }[] = own.length ? own : usual(await getSite());
   return (
     <LegalPage title="Questions and answers" intro="The things people ask us most. If yours is not here, write or call and we will answer.">
       <div className="stack" style={{ gap: 10 }}>
