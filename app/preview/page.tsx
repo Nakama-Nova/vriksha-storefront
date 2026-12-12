@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AboutView } from "@/components/AboutView";
 import { ContactView } from "@/components/ContactView";
 import { FaqView } from "@/components/FaqView";
 import { HomeView } from "@/components/HomeView";
@@ -38,6 +39,8 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
     <>
       {part("Home page")}
       <HomeView texts={texts} />
+      {part("About page")}
+      <AboutView texts={texts} />
       {part("Contact page")}
       <ContactView texts={texts} />
       {part("Questions and answers page")}

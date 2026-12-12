@@ -5,7 +5,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustPoints } from "@/components/TrustPoints";
-import { getCatalog } from "@/lib/api";
+import { getCatalog, mediaUrl } from "@/lib/api";
 import { CARVINGS, type Carving } from "@/lib/art";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
 import { say, stepLines, type Texts } from "@/lib/words";
@@ -25,6 +25,9 @@ const HOW = [
 
 /** The home page. The preview page shows it with the owner's drafts. */
 export async function HomeView({ texts }: { texts: Texts }) {
+  // The owner's own photo (desktop app, Website editor), or the one built into the site.
+  const photo = (key: string, built: string) => (texts[key] ? mediaUrl(texts[key]) : built);
+  const caption = say(texts, "home.workshop_caption", "The family's own advertisement, Madras, 1983.");
   const products = await getCatalog();
   const featured = (products ?? []).slice(0, 4);
 
@@ -50,8 +53,20 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
           {/* Always the carvings: product photos belong in "Featured pieces" below, not here. */}
           <div className="hero-art">
-            <Image src="/carvings/balaji.webp" alt="Lord Balaji carved in wood" width={440} height={1000} priority />
-            <Image src="/carvings/ganesha-painted.webp" alt="Painted Ganesha wood carving" width={489} height={1000} priority />
+            <Image
+              src={photo("photo.hero_left", "/carvings/balaji.webp")}
+              alt={texts["photo.hero_left"] ? "From our workshop" : "Lord Balaji carved in wood"}
+              width={440}
+              height={1000}
+              priority
+            />
+            <Image
+              src={photo("photo.hero_right", "/carvings/ganesha-painted.webp")}
+              alt={texts["photo.hero_right"] ? "From our workshop" : "Painted Ganesha wood carving"}
+              width={489}
+              height={1000}
+              priority
+            />
           </div>
         </div>
       </section>
@@ -133,13 +148,13 @@ export async function HomeView({ texts }: { texts: Texts }) {
           {/* TODO owner: put a photo of the workshop and the people in it here (public/workshop/) once taken. */}
           <figure className="workshop-fig">
             <Image
-              src="/about/subramani-achary-souvenir-1983.png"
-              alt="A 1983 advertisement: With Best Compliments From Mr. M. Subramani Achary, Puthur. Makers of quality wooden carving (temple replicas)."
+              src={photo("photo.workshop", "/about/subramani-achary-souvenir-1983.png")}
+              alt={texts["photo.workshop"] ? caption : "A 1983 advertisement: With Best Compliments From Mr. M. Subramani Achary, Puthur. Makers of quality wooden carving (temple replicas)."}
               width={935}
               height={705}
               sizes="(max-width: 860px) 100vw, 520px"
             />
-            <figcaption className="small muted">The family&apos;s own advertisement, Madras, 1983.</figcaption>
+            <figcaption className="small muted">{caption}</figcaption>
           </figure>
         </div>
       </section>
