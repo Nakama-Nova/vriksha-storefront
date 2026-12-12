@@ -1,43 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { whatsappUrl } from "@/lib/config";
-import { getSite } from "@/lib/settings";
+import { ContactView } from "@/components/ContactView";
+import { getTexts } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Contact" };
+export const revalidate = 60;
 
 export default async function ContactPage() {
-  const { shop, whatsapp } = await getSite();
-  const wa = whatsappUrl("Hello, I would like to know more about your furniture.", whatsapp);
-  return (
-    <section className="section">
-      <div className="wrap stack" style={{ gap: 24, maxWidth: 720 }}>
-        <h1>Contact us</h1>
-        <p className="muted">Visit the workshop, call, or message us. We are happy to talk through an idea before you order.</p>
-        <div className="card warm stack">
-          {shop.phone && (
-            <p>
-              <strong>Phone:</strong> <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
-            </p>
-          )}
-          {wa && (
-            <p>
-              <strong>WhatsApp:</strong>{" "}
-              <a href={wa} target="_blank" rel="noopener noreferrer">
-                +{whatsapp}
-              </a>
-            </p>
-          )}
-          {!shop.phone && !whatsapp && <p>Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply.</p>}
-        </div>
-        <div className="row">
-          <Link href="/custom" className="btn primary">
-            Send an enquiry
-          </Link>
-          <Link href="/shop" className="btn outline">
-            Browse the shop
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  return <ContactView texts={await getTexts()} />;
 }

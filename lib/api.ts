@@ -367,3 +367,14 @@ export async function getBanner(): Promise<Banner | null> {
     return null;
   }
 }
+
+// ---- words the owner changed on the website (desktop app, Website editor)
+/** With `preview` (the key in the owner's preview link) unpublished drafts are included, and failures are not hidden. */
+export async function getTexts(preview?: string): Promise<Record<string, string>> {
+  if (preview) return request<Record<string, string>>(`/public/texts?preview=${encodeURIComponent(preview)}`, NO_STORE);
+  try {
+    return await request<Record<string, string>>("/public/texts", REVALIDATE);
+  } catch {
+    return {};
+  }
+}

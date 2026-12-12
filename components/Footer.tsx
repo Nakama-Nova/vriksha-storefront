@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getTexts } from "@/lib/api";
 import { POLICY_LINKS } from "@/lib/legal";
 import { getSite } from "@/lib/settings";
+import { say } from "@/lib/words";
 import { NewsletterForm } from "./NewsletterForm";
 
 export async function Footer() {
-  const { shop, whatsapp } = await getSite();
+  const [texts, { shop, whatsapp }] = await Promise.all([getTexts(), getSite()]);
   return (
     <footer className="footer">
       <div className="wrap">
@@ -14,7 +16,7 @@ export async function Footer() {
             <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} />
           </span>
           <span className="brand-name">Vriksha Studios</span>
-          <p className="small">Wood furniture and carved art, made in our own workshops.</p>
+          <p className="small">{say(texts, "footer.line", "Wood furniture and carved art, made in our own workshops.")}</p>
           {(shop.phone || whatsapp) && <p className="small">{shop.phone || `WhatsApp +${whatsapp}`}</p>}
         </div>
         <div className="row" style={{ gap: 56, alignItems: "flex-start" }}>
