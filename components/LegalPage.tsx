@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { POLICY, POLICY_LINKS, SHOP } from "@/lib/legal";
+import { POLICY_LINKS } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 /** The frame every policy page shares: title, date, the page itself, and links to the others. */
-export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export async function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+  const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <section className="section">
       <div className="wrap legal stack" style={{ gap: 20, maxWidth: 760 }}>

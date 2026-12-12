@@ -7,7 +7,8 @@ import { PageBanner } from "@/components/PageBanner";
 import { PageViews } from "@/components/PageViews";
 import { SideArt } from "@/components/SideArt";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { PHONE, SITE_URL } from "@/lib/config";
+import { SITE_URL } from "@/lib/config";
+import { getSite } from "@/lib/settings";
 import "./globals.css";
 
 const heading = Cormorant_Garamond({ variable: "--font-heading", subsets: ["latin"], weight: ["600", "700"] });
@@ -36,17 +37,17 @@ const orgLd = {
   logo: `${SITE_URL}/brand/logo.png`,
   description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop.",
   areaServed: "IN",
-  ...(PHONE ? { telephone: PHONE } : {}),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { shop } = await getSite();
   return (
     <html lang="en" className={`${heading.variable} ${body.variable}`}>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...orgLd, ...(shop.phone ? { telephone: shop.phone } : {}) }).replace(/</g, "\\u003c") }} />
         <PageViews />
         <AnnouncementBar />
         <Header />

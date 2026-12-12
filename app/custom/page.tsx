@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Custom orders",
@@ -22,6 +23,7 @@ function textFrom(value: string | string[] | undefined, max: number): string {
 // form with useSearchParams left this page stuck on "Loading..." when it was built on a first visit.
 export default async function CustomPage(props: PageProps<"/custom">) {
   const q = await props.searchParams;
+  const { shop, whatsapp } = await getSite();
   const start = { piece: textFrom(q.piece, 150), finish: textFrom(q.finish, 100), wood: textFrom(q.wood, 100), size: textFrom(q.size, 100) };
   return (
     <>
@@ -36,7 +38,7 @@ export default async function CustomPage(props: PageProps<"/custom">) {
       </section>
       <section className="section">
         <div className="wrap two-col form-cols">
-          <EnquiryForm start={start} />
+          <EnquiryForm start={start} whatsapp={whatsapp} canCall={!!shop.phone} />
           <aside className="card warm stack" aria-label="How it works">
             <h2 style={{ fontSize: "1.8rem" }}>How it works</h2>
             <ol className="steps">
