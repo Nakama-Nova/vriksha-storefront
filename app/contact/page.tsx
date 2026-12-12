@@ -27,11 +27,6 @@ export default async function ContactPage() {
               </a>
             </p>
           )}
-          {shop.address && (
-            <p>
-              <strong>Address:</strong> {shop.address}
-            </p>
-          )}
           {!shop.phone && !whatsapp && <p>Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply.</p>}
         </div>
         <div className="row">
