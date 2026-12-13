@@ -84,7 +84,11 @@ export async function FaqView({ texts }: { texts: Texts }) {
   const own = questions(texts["faq.list"] ?? "");
   const list: { q: string; a: ReactNode }[] = own.length ? own : usual(await getSite());
   return (
-    <LegalPage title="Questions and answers" intro="The things people ask us most. If yours is not here, write or call and we will answer.">
+    <LegalPage
+      slot="faq"
+      texts={texts}
+      title="Questions and answers"
+      intro="The things people ask us most. If yours is not here, write or call and we will answer.">
       <div className="stack" style={{ gap: 10 }}>
         {list.map((item) => (
           <details key={item.q} className="card faq">

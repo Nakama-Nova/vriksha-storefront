@@ -8,13 +8,24 @@ import { TrustPoints } from "@/components/TrustPoints";
 import { getCatalog, mediaUrl } from "@/lib/api";
 import { CARVINGS, type Carving } from "@/lib/art";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
-import { say, stepLines, type Texts } from "@/lib/words";
+import { blocks, say, stepLines, type Texts } from "@/lib/words";
 
-const CRAFTS: { title: string; text: string; href: string; image: Carving }[] = [
-  { title: "Furniture", text: "Chairs, tables, beds and storage in solid wood.", href: "/shop?type=furniture", image: "furniture" },
-  { title: "Wood carvings", text: "Wall panels, idols, door frames and decor.", href: "/shop?type=sculpture", image: "ganesha-painted" },
-  { title: "Custom orders", text: "Tell us what you need. We design and build it.", href: "/custom", image: "door" },
+// where each card leads and its built-in picture; the words and photos can be changed
+const CRAFTS: { href: string; image: Carving }[] = [
+  { href: "/shop?type=furniture", image: "furniture" },
+  { href: "/shop?type=sculpture", image: "ganesha-painted" },
+  { href: "/custom", image: "door" },
 ];
+const ORIGINAL = {
+  crafts_title: "Shop by craft",
+  crafts: "Furniture\nChairs, tables, beds and storage in solid wood.\n\nWood carvings\nWall panels, idols, door frames and decor.\n\nCustom orders\nTell us what you need. We design and build it.",
+  featured_title: "Pieces from our workshop",
+  workshop_points: "You see the price and the making time before you pay anything.\nPieces are made to order, so you can ask for another size, wood or finish.\nOur own team delivers and sets it up.",
+  how_title: "How an order works",
+  how_intro: "No online payment, no surprises. A real person talks to you before any money changes hands.",
+  news_title: "Notes from the workshop",
+  news_text: "New pieces, wood and care advice, and how custom orders come together. A short email now and then.",
+};
 
 const HOW = [
   "Choose or describe: Add a piece to your cart, or send us your idea for a custom one.",
@@ -28,6 +39,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
   // The owner's own photo (desktop app, Website editor), or the one built into the site.
   const photo = (key: string, built: string) => (texts[key] ? mediaUrl(texts[key]) : built);
   const caption = say(texts, "home.workshop_caption", "The family's own advertisement, Madras, 1983.");
+  const get = (name: keyof typeof ORIGINAL) => say(texts, `home.${name}`, ORIGINAL[name]);
+  const crafts = blocks(get("crafts"));
   const products = await getCatalog();
   const featured = (products ?? []).slice(0, 4);
 
@@ -81,18 +94,22 @@ export async function HomeView({ texts }: { texts: Texts }) {
 
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
-          <h2>Shop by craft</h2>
+          <h2>{get("crafts_title")}</h2>
           <div className="cats">
-            {CRAFTS.map((c) => (
-              <Link key={c.title} href={c.href} className="card warm stack" style={{ textDecoration: "none" }}>
-                <div className="card-img" aria-hidden="true">
-                  <Image src={`/carvings/${c.image}.webp`} alt="" width={CARVINGS[c.image][0]} height={CARVINGS[c.image][1]} />
-                </div>
-                <h3>{c.title}</h3>
-                <p className="muted">{c.text}</p>
-                <span className="price">Browse →</span>
-              </Link>
-            ))}
+            {CRAFTS.map((c, i) => {
+              const [title = "", ...words] = crafts[i] ?? [];
+              const own = texts[`photo.craft_${i + 1}`];
+              return (
+                <Link key={c.href} href={c.href} className="card warm stack" style={{ textDecoration: "none" }}>
+                  <div className="card-img" aria-hidden="true">
+                    <Image src={own ? mediaUrl(own) : `/carvings/${c.image}.webp`} alt="" width={CARVINGS[c.image][0]} height={CARVINGS[c.image][1]} />
+                  </div>
+                  <h3>{title}</h3>
+                  <p className="muted">{words.join(" ")}</p>
+                  <span className="price">Browse →</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -100,7 +117,7 @@ export async function HomeView({ texts }: { texts: Texts }) {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="row between">
-            <h2>Pieces from our workshop</h2>
+            <h2>{get("featured_title")}</h2>
             <Link href="/shop" className="price">
               See everything →
             </Link>
@@ -132,9 +149,12 @@ export async function HomeView({ texts }: { texts: Texts }) {
               )}
             </p>
             <ul className="tick">
-              <li>You see the price and the making time before you pay anything.</li>
-              <li>Pieces are made to order, so you can ask for another size, wood or finish.</li>
-              <li>Our own team delivers and sets it up.</li>
+              {get("workshop_points")
+                .split("\n")
+                .filter((line) => line.trim())
+                .map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
             </ul>
             <div className="row">
               <Link href="/about" className="btn outline">
@@ -164,9 +184,9 @@ export async function HomeView({ texts }: { texts: Texts }) {
       <section className="section warm" aria-labelledby="how">
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>
-            <h2 id="how">How an order works</h2>
+            <h2 id="how">{get("how_title")}</h2>
             <p className="muted" style={{ maxWidth: "60ch" }}>
-              No online payment, no surprises. A real person talks to you before any money changes hands.
+              {get("how_intro")}
             </p>
           </div>
           <ol className="how">
@@ -192,8 +212,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
       <section className="section">
         <div className="wrap">
           <div className="card warm stack" style={{ gap: 12, maxWidth: 640 }}>
-            <h2>Notes from the workshop</h2>
-            <p className="muted">New pieces, wood and care advice, and how custom orders come together. A short email now and then.</p>
+            <h2>{get("news_title")}</h2>
+            <p className="muted">{get("news_text")}</p>
             <NewsletterForm source="home" />
             <Link href="/journal" className="small">
               Or read the Journal →

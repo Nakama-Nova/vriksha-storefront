@@ -1,10 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import s from "@/app/about/about.module.css";
+import { Prose } from "@/components/Prose";
 import { blocks, say, type Texts } from "@/lib/words";
 
 // The words built into the page. Each can be changed from the desktop app (Website editor).
 const ORIGINAL = {
+  first_years: "1978 – 2006",
+  second_years: "1990 – 2021",
+  third_years: "The Legacy Continues",
+  third_role: "Founder, Vriksha Studios",
+  closing_title: "Three Generations. One Continuing Tradition.",
+  closing_text: "From Moorpa Subramanyam in 1978, to Moorpa Ramesh, and now Chaithanya Moorpa through Vriksha Studios.\n\nThe generations have changed. The approach has evolved. The identity has grown.\n\nBut the foundation remains the same: a deep respect for wood, craftsmanship and the art of creating something meaningful.\n\nThe name has evolved. The vision has grown. But the craftsmanship remains.",
   title: "Three Generations. Since 1978.\nOne Living Legacy.",
   lead: "A family tradition of fine woodworking, temple replicas, furniture and handcrafted wooden art.",
   intro: "Some traditions are not simply inherited. They are learned, practiced, preserved and passed down through generations.\n\nVriksha Studios is rooted in a family tradition of woodworking and fine wood carving that began in 1978. What started with the hands and vision of a traditional artisan has grown into a continuing legacy of temple replicas, intricate wooden carvings, furniture and heritage-inspired creations.\n\nAcross three generations, the tools, techniques and vision have evolved, but our respect for craftsmanship remains unchanged.",
@@ -18,24 +25,6 @@ const ORIGINAL = {
   creations: "Temple Replicas & Traditional Carvings\nWooden temple replicas and detailed carvings inspired by traditional Indian temple architecture, heritage and artistry.\n\nFine Wooden Carvings\nIntricate handcrafted wooden artwork that celebrates traditional carving techniques and artisan skill.\n\nFurniture\nThoughtfully crafted wooden furniture that combines functionality, durability and timeless aesthetics.\n\nAntiques & Heritage-Inspired Pieces\nUnique wooden pieces inspired by traditional designs, heritage aesthetics and the beauty of aged craftsmanship.\n\nCustom Woodwork\nBespoke creations developed around individual ideas, requirements and artistic vision.",
   philosophy: "We believe wood is more than a material. It carries character, history and the potential to become something timeless.\n\nEvery creation is an opportunity to respect the natural beauty of wood, celebrate the artisan's skill and preserve the traditions that shaped our identity.\n\nWe are committed to carrying forward the craftsmanship that began generations ago while embracing new ideas and possibilities.",
 };
-
-/** Paragraphs with an empty line between them; lines starting with "-" become a list. */
-function Prose({ text }: { text: string }) {
-  return text.split(/\n\s*\n/).map((part, i) =>
-    part.trim().startsWith("-") ? (
-      <ul key={i}>
-        {part
-          .trim()
-          .split("\n")
-          .map((line) => (
-            <li key={line}>{line.replace(/^-\s*/, "")}</li>
-          ))}
-      </ul>
-    ) : (
-      <p key={i}>{part}</p>
-    ),
-  );
-}
 
 function Chapter({
   id,
@@ -99,7 +88,7 @@ export function AboutView({ texts }: { texts: Texts }) {
         </ol>
       </section>
 
-      <Chapter id="beginning" label="The Beginning" name={get("first_name")} years="1978 – 2006">
+      <Chapter id="beginning" label="The Beginning" name={get("first_name")} years={get("first_years")}>
         <Prose text={get("first_story")} />
       </Chapter>
 
@@ -129,13 +118,13 @@ export function AboutView({ texts }: { texts: Texts }) {
         </figure>
       </section>
 
-      <Chapter id="continuation" label="The Continuation" name={get("second_name")} role="Fine Wood Carving Artisan" years="1990 – 2021">
+      <Chapter id="continuation" label="The Continuation" name={get("second_name")} role="Fine Wood Carving Artisan" years={get("second_years")}>
         <Prose text={get("second_story")} />
       </Chapter>
 
       <div className={s.rule} />
 
-      <Chapter id="new-chapter" label="The New Chapter" name={get("third_name")} role="Founder, Vriksha Studios" years="The Legacy Continues">
+      <Chapter id="new-chapter" label="The New Chapter" name={get("third_name")} role={get("third_role")} years={get("third_years")}>
         <Prose text={get("third_story")} />
       </Chapter>
 
@@ -168,13 +157,12 @@ export function AboutView({ texts }: { texts: Texts }) {
 
       <section className={`cta-band ${s.closing}`} aria-labelledby="tradition">
         <div className={s.narrow}>
-          <h2 id="tradition">Three Generations. One Continuing Tradition.</h2>
-          <p>From Moorpa Subramanyam in 1978, to Moorpa Ramesh, and now Chaithanya Moorpa through Vriksha Studios.</p>
-          <p>The generations have changed. The approach has evolved. The identity has grown.</p>
-          <p>But the foundation remains the same: a deep respect for wood, craftsmanship and the art of creating something meaningful.</p>
-          <p>
-            <strong>The name has evolved. The vision has grown. But the craftsmanship remains.</strong>
-          </p>
+          <h2 id="tradition">{get("closing_title")}</h2>
+          {get("closing_text")
+            .split(/\n\s*\n/)
+            .map((p, i, all) => (
+              <p key={i}>{i === all.length - 1 ? <strong>{p}</strong> : p}</p>
+            ))}
           <p className={s.brand}>Vriksha Studios</p>
           <p>Explore our creations or share your idea for a custom piece.</p>
           <div className={`row ${s.actions}`}>

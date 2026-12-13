@@ -9,6 +9,7 @@ export default async function DeliveryPage() {
   const { policy: POLICY } = await getSite();
   return (
     <LegalPage
+      slot="delivery"
       title="Delivery policy"
       intro="We deliver by ourselves, locally, so that your piece arrives safely and is placed where you want it. This page says where we deliver, how long it takes and what to do when it arrives."
     >
