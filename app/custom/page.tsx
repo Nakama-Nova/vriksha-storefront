@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { getSite } from "@/lib/settings";
@@ -29,26 +30,24 @@ export default async function CustomPage(props: PageProps<"/custom">) {
     <>
       <section className="section warm" style={{ paddingBottom: 40 }}>
         <div className="wrap stack">
-          <span className="eyebrow">Custom orders</span>
-          <h1>Tell us what to build</h1>
-          <p className="muted" style={{ maxWidth: "60ch" }}>
-            Share your idea and a few details. We will send a quote on WhatsApp. You pay an advance only after you approve it.
-          </p>
+          <span className="eyebrow"><T k="Custom orders" /></span>
+          <h1><T k="Tell us what to build" /></h1>
+          <p className="muted" style={{ maxWidth: "60ch" }}><T k="Share your idea and a few details. We will send a quote on WhatsApp. You pay an advance only after you approve it." /></p>
         </div>
       </section>
       <section className="section">
         <div className="wrap two-col form-cols">
           <EnquiryForm start={start} whatsapp={whatsapp} canCall={!!shop.phone} />
           <aside className="card warm stack" aria-label="How it works">
-            <h2 style={{ fontSize: "1.8rem" }}>How it works</h2>
+            <h2 style={{ fontSize: "1.8rem" }}><T k="How it works" /></h2>
             <ol className="steps">
               {STEPS.map(([t, d], i) => (
                 <li key={t}>
                   <span className="num">{i + 1}</span>
                   <span>
-                    <strong>{t}</strong>
+                    <strong><T k={t} /></strong>
                     <br />
-                    <span className="muted small">{d}</span>
+                    <span className="muted small"><T k={d} /></span>
                   </span>
                 </li>
               ))}

@@ -1,7 +1,9 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useT } from "@/lib/prefs";
 import { ApiError, subscribeNewsletter, type NewsletterSource } from "@/lib/api";
 import { useHydrated } from "./FormErrors";
 
@@ -10,6 +12,7 @@ import { useHydrated } from "./FormErrors";
  * click it. `dark` is for the footer. The hidden "website" field is a trap for bots; people never see it.
  */
 export function NewsletterForm({ source, dark = false }: { source: NewsletterSource; dark?: boolean }) {
+  const tr = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -33,9 +36,7 @@ export function NewsletterForm({ source, dark = false }: { source: NewsletterSou
 
   if (sent) {
     return (
-      <p className={`newsletter-done${dark ? " dark" : ""}`} role="status">
-        Thank you. Please open the email we just sent and tap the link to confirm. If it is not in your inbox, look in spam.
-      </p>
+      <p className={`newsletter-done${dark ? " dark" : ""}`} role="status"><T k="Thank you. Please open the email we just sent and tap the link to confirm. If it is not in your inbox, look in spam." /></p>
     );
   }
 
@@ -43,27 +44,22 @@ export function NewsletterForm({ source, dark = false }: { source: NewsletterSou
     <form className={`newsletter${dark ? " dark" : ""}`} onSubmit={onSubmit}>
       <div className="newsletter-row">
         <div className="field" style={{ flex: 1 }}>
-          <label htmlFor={id} className="sr-only">
-            Your email
-          </label>
-          <input id={id} name="email" type="email" className="input" required maxLength={254} autoComplete="email" placeholder="Your email" />
+          <label htmlFor={id} className="sr-only"><T k="Your email" /></label>
+          <input id={id} name="email" type="email" className="input" required maxLength={254} autoComplete="email" placeholder={tr("Your email")} />
         </div>
         <div className="newsletter-trap" aria-hidden="true">
-          <label>
-            Website
-            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          <label><T k="Website" /><input name="website" type="text" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
         <button type="submit" className={`btn ${dark ? "gold" : "primary"}`} disabled={busy || !hydrated}>
-          {busy ? "Sending…" : "Subscribe"}
+          <T k={busy ? "Sending…" : "Subscribe"} />
         </button>
       </div>
-      <p className="small newsletter-note">
-        New pieces and Journal posts, now and then. Unsubscribe any time. See our <Link href="/privacy">privacy policy</Link>.
+      <p className="small newsletter-note"><T k="New pieces and Journal posts, now and then. Unsubscribe any time. See our" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>.
       </p>
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
     </form>

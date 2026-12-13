@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 ﻿import { whatsappUrl } from "@/lib/config";
 import { getSite } from "@/lib/settings";
 
@@ -16,7 +17,7 @@ export async function WhatsAppButton() {
         <path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.5L3 21z" />
         <path d="M9 9.5c0 3 2.500 5.500 5.500 5.500l1.200-1.300-1.800-.9-.8.700a4 4 0 0 1-1.700-1.700l.7-.8-.9-1.800L9 9.500z" />
       </svg>
-      <span className="wa-label">Chat with us</span>
+      <span className="wa-label"><T k="Chat with us" /></span>
     </a>
   );
 }

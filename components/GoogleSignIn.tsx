@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api";
@@ -63,13 +64,10 @@ export function GoogleSignIn() {
         <form className="stack" style={{ gap: 12 }} onSubmit={accept}>
           <label className="row" style={{ gap: 8 }}>
             <input type="checkbox" required />
-            <span>
-              I accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>
+            <span><T k="I accept the" />{" "}<Link href="/terms"><T k="terms" /></Link>{" "}<T k="and" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>
             </span>
           </label>
-          <button type="submit" className="btn primary">
-            Create my account
-          </button>
+          <button type="submit" className="btn primary"><T k="Create my account" /></button>
         </form>
       )}
       {error && (
@@ -77,7 +75,7 @@ export function GoogleSignIn() {
           {error}
         </div>
       )}
-      <p className="muted">or</p>
+      <p className="muted"><T k="or" /></p>
     </div>
   );
 }

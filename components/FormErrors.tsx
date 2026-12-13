@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { firstInvalid, type FieldErrors } from "@/lib/formErrors";
 
@@ -47,20 +48,22 @@ export function fieldA11y(name: string, errors: FieldErrors, describedBy?: strin
 
 /** The message under a field. */
 export function FieldError({ name, errors }: { name: string; errors: FieldErrors }) {
+  const t = useT();
   return errors[name] ? (
     <p id={`${name}-error`} className="field-error">
-      {errors[name]}
+      {t(errors[name])}
     </p>
   ) : null;
 }
 
 /** "Please fix 2 things" with a link to each. Announced when it appears. */
 export function ErrorSummary({ errors, labels, order }: { errors: FieldErrors; labels: Record<string, string>; order: string[] }) {
+  const t = useT();
   const names = order.filter((n) => errors[n]);
   if (!names.length) return null;
   return (
     <div className="alert error error-summary" role="alert">
-      <strong>{names.length === 1 ? "Please fix 1 thing:" : `Please fix ${names.length} things:`}</strong>
+      <strong>{t("Please fix these:")}</strong>
       <ul>
         {names.map((n) => (
           <li key={n}>
@@ -71,7 +74,7 @@ export function ErrorSummary({ errors, labels, order }: { errors: FieldErrors; l
                 document.getElementById(n)?.focus();
               }}
             >
-              {labels[n] ?? n}: {errors[n]}
+              {t(labels[n] ?? n)}: {t(errors[n])}
             </a>
           </li>
         ))}

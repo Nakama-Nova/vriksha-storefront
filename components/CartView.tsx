@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -9,15 +10,16 @@ import { Photo } from "./Photo";
 
 export function CartView() {
   const { items, ready, total, count, setQuantity, remove } = useCart();
+  const t = useT();
   const [deliverable, setDeliverable] = useState<boolean | null>(null);
 
-  if (!ready) return <p className="muted">Loading your cart…</p>;
+  if (!ready) return <p className="muted">{t("Loading your cart…")}</p>;
   if (!items.length) {
     return (
       <div className="card warm stack" style={{ alignItems: "flex-start" }}>
-        <p>Your cart is empty.</p>
+        <p>{t("Your cart is empty.")}</p>
         <Link href="/shop" className="btn primary">
-          Browse the shop
+          {t("Browse the shop")}
         </Link>
       </div>
     );
@@ -39,21 +41,21 @@ export function CartView() {
               </Link>
               {i.madeToOrder && (
                 <span className="chip" style={{ alignSelf: "flex-start" }}>
-                  Made to order{i.leadTimeDays ? ` · about ${i.leadTimeDays} days` : ""}
+                  {t("Made to order")}{i.leadTimeDays ? ` · ${t("about {n} days", { n: i.leadTimeDays })}` : ""}
                 </span>
               )}
               <button type="button" className="link-btn small" style={{ alignSelf: "flex-start" }} onClick={() => remove(i.slug)}>
-                Remove
+                {t("Remove")}
               </button>
             </div>
             <div className="cart-end stack" style={{ alignItems: "flex-end", gap: 8 }}>
               <span className="price">{rupees(i.price * i.quantity)}</span>
-              <div className="qty" role="group" aria-label={`Quantity of ${i.name}`}>
-                <button type="button" aria-label="Fewer" onClick={() => setQuantity(i.slug, i.quantity - 1)}>
+              <div className="qty" role="group" aria-label={`${t("Quantity")}: ${i.name}`}>
+                <button type="button" aria-label={t("Fewer")} onClick={() => setQuantity(i.slug, i.quantity - 1)}>
                   −
                 </button>
                 <span>{i.quantity}</span>
-                <button type="button" aria-label="More" onClick={() => setQuantity(i.slug, i.quantity + 1)}>
+                <button type="button" aria-label={t("More")} onClick={() => setQuantity(i.slug, i.quantity + 1)}>
                   +
                 </button>
               </div>
@@ -62,26 +64,26 @@ export function CartView() {
         ))}
       </div>
 
-      <aside className="card warm stack" aria-label="Order summary">
-        <h2 style={{ fontSize: "1.7rem" }}>Order summary</h2>
+      <aside className="card warm stack" aria-label={t("Order summary")}>
+        <h2 style={{ fontSize: "1.7rem" }}>{t("Order summary")}</h2>
         <div className="sum-row">
           <span className="muted">
-            Subtotal ({count} {count === 1 ? "item" : "items"})
+            {t("Subtotal")} ({count})
           </span>
           <span>{rupees(total)}</span>
         </div>
         {makingDays > 0 && (
           <div className="sum-row">
-            <span className="muted">Making time</span>
-            <span>About {makingDays} days</span>
+            <span className="muted">{t("Making time")}</span>
+            <span>{t("about {n} days", { n: makingDays })}</span>
           </div>
         )}
         <div className="sum-row">
-          <span className="muted">Delivery</span>
-          <span>Confirmed when we call</span>
+          <span className="muted">{t("Delivery")}</span>
+          <span>{t("Confirmed when we call")}</span>
         </div>
         <div className="sum-row total">
-          <span>Total</span>
+          <span>{t("Total")}</span>
           <span>{rupees(total)}</span>
         </div>
         <DeliveryCheck onResult={setDeliverable} />
@@ -91,14 +93,14 @@ export function CartView() {
           aria-disabled={deliverable === false}
           style={deliverable === false ? { pointerEvents: "none", opacity: 0.55 } : undefined}
         >
-          Continue to checkout
+          {t("Continue to checkout")}
         </Link>
         <p className="small muted">
-          Nothing is charged online. We confirm your order by phone or WhatsApp
-          {hasBespoke ? ", then you pay an advance by UPI." : ", then you pay by UPI or cash on delivery."}
+          {t("Nothing is charged online. We confirm your order by phone or WhatsApp.")}{" "}
+          {t(hasBespoke ? "Then you pay an advance by UPI." : "Then you pay by UPI or cash on delivery.")}
         </p>
         <Link href="/shop" className="small" style={{ textAlign: "center" }}>
-          Keep browsing
+          {t("Keep browsing")}
         </Link>
       </aside>
     </div>

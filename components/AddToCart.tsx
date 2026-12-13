@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { mediaUrl, type Product } from "@/lib/api";
@@ -8,6 +9,7 @@ import { rupees } from "@/lib/format";
 import { trackEvent } from "@/lib/track";
 
 export function AddToCart({ product }: { product: Product }) {
+  const t = useT();
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(0); // how many were added by the last click; 0 = not yet
@@ -51,7 +53,7 @@ export function AddToCart({ product }: { product: Product }) {
   if (soldOut) {
     return (
       <div className="alert info">
-        This piece is out of stock right now. <Link href="/custom">Ask us to make one</Link>.
+        {t("This piece is out of stock right now.")} <Link href="/custom">{t("Ask us to make one")}</Link>.
       </div>
     );
   }
@@ -59,31 +61,31 @@ export function AddToCart({ product }: { product: Product }) {
   return (
     <div className="stack" style={{ gap: 12 }}>
       <div className="row" style={{ flexWrap: "nowrap" }}>
-        <div className="qty" role="group" aria-label="Quantity">
-          <button type="button" aria-label="Fewer" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+        <div className="qty" role="group" aria-label={t("Quantity")}>
+          <button type="button" aria-label={t("Fewer")} onClick={() => setQty((q) => Math.max(1, q - 1))}>
             −
           </button>
           <span aria-live="polite">{qty}</span>
-          <button type="button" aria-label="More" onClick={() => setQty((q) => Math.min(20, q + 1))}>
+          <button type="button" aria-label={t("More")} onClick={() => setQty((q) => Math.min(20, q + 1))}>
             +
           </button>
         </div>
         <button ref={mainButton} type="button" className="btn primary" style={{ flex: 1 }} onClick={onAdd}>
-          {added ? "Add another" : "Add to cart"}
+          {t(added ? "Add another" : "Add to cart")}
         </button>
       </div>
       <div aria-live="polite" className="added-note">
         {added > 0 && (
           <div className="alert ok stack" style={{ gap: 10 }}>
             <span>
-              ✓ {added > 1 ? `${added} added` : "Added"} to your cart. Nothing is charged until we call you to confirm.
+              ✓ {t("Added to your cart. Nothing is charged until we call you to confirm.")}{added > 1 ? ` (${added})` : ""}
             </span>
             <span className="row">
               <Link href="/cart" className="btn primary">
-                View cart and check out
+                {t("View cart and check out")}
               </Link>
               <Link href="/shop" className="link-btn small">
-                Keep browsing
+                {t("Keep browsing")}
               </Link>
             </span>
           </div>
@@ -96,7 +98,7 @@ export function AddToCart({ product }: { product: Product }) {
           <strong>{rupees(product.price)}</strong>
         </span>
         <button type="button" className="btn primary" tabIndex={passed && !atEnd ? 0 : -1} onClick={onAdd}>
-          {added ? "Add another" : "Add to cart"}
+          {t(added ? "Add another" : "Add to cart")}
         </button>
       </div>
     </div>

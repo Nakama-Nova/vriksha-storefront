@@ -1,7 +1,9 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useT } from "@/lib/prefs";
 import { ApiError, sendComment } from "@/lib/api";
 import { trackEvent } from "@/lib/track";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
@@ -22,6 +24,7 @@ const SERVER_NAMES: Record<string, string> = { order_number: "number", display_n
 
 /** A customer's comment. Needs the order number and the phone it was placed with, the same as tracking. */
 export function CommentForm({ initial = "" }: { initial?: string }) {
+  const tr = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { errors, setErrors, onInput, show } = useFieldErrors(ORDER);
@@ -72,12 +75,10 @@ export function CommentForm({ initial = "" }: { initial?: string }) {
   if (done) {
     return (
       <div className="card warm stack" role="status">
-        <h2>Thank you!</h2>
-        <p>We have your comment. We read every one before it appears on the website, so it may take a little while.</p>
+        <h2><T k="Thank you!" /></h2>
+        <p><T k="We have your comment. We read every one before it appears on the website, so it may take a little while." /></p>
         <div className="row">
-          <Link href="/shop" className="btn primary">
-            Back to the shop
-          </Link>
+          <Link href="/shop" className="btn primary"><T k="Back to the shop" /></Link>
         </div>
       </div>
     );
@@ -88,29 +89,29 @@ export function CommentForm({ initial = "" }: { initial?: string }) {
       <ErrorSummary errors={errors} labels={LABELS} order={ORDER} />
       <div className="grid2">
         <div className="field">
-          <label htmlFor="number">Order number</label>
+          <label htmlFor="number"><T k="Order number" /></label>
           <input id="number" name="number" className="input" required placeholder="e.g. ORD-2026-0014" autoCapitalize="characters" defaultValue={initial} {...fieldA11y("number", errors)} />
           <FieldError name="number" errors={errors} />
         </div>
         <div className="field">
-          <label htmlFor="phone">Phone number you ordered with</label>
+          <label htmlFor="phone"><T k="Phone number you ordered with" /></label>
           <input id="phone" name="phone" className="input" type="tel" inputMode="tel" required autoComplete="tel" autoFocus={initial !== ""} {...fieldA11y("phone", errors)} />
           <FieldError name="phone" errors={errors} />
         </div>
       </div>
       <div className="grid2">
         <div className="field">
-          <label htmlFor="name">Name to show</label>
-          <input id="name" name="name" className="input" required minLength={2} maxLength={60} placeholder="First name and initial, e.g. Ravi K." autoComplete="off" {...fieldA11y("name", errors)} />
+          <label htmlFor="name"><T k="Name to show" /></label>
+          <input id="name" name="name" className="input" required minLength={2} maxLength={60} placeholder={tr("First name and initial, e.g. Ravi K.")} autoComplete="off" {...fieldA11y("name", errors)} />
           <FieldError name="name" errors={errors} />
         </div>
         <div className="field">
-          <label htmlFor="place">Town (optional)</label>
+          <label htmlFor="place"><T k="Town (optional)" /></label>
           <input id="place" name="place" className="input" maxLength={60} autoComplete="off" />
         </div>
       </div>
       <div className="field">
-        <label htmlFor="comment">Your comment</label>
+        <label htmlFor="comment"><T k="Your comment" /></label>
         <textarea
           id="comment"
           name="comment"
@@ -118,7 +119,7 @@ export function CommentForm({ initial = "" }: { initial?: string }) {
           required
           minLength={10}
           maxLength={MAX}
-          placeholder="How was your piece, and how was the buying and delivery?"
+          placeholder={tr("How was your piece, and how was the buying and delivery?")}
           onChange={(e) => setLength(e.target.value.length)}
           {...fieldA11y("comment", errors, "comment-count")}
         />
@@ -129,27 +130,24 @@ export function CommentForm({ initial = "" }: { initial?: string }) {
       </div>
       <label className="check" style={{ alignItems: "flex-start" }}>
         <input id="consent" type="checkbox" name="consent" required {...fieldA11y("consent", errors)} />
-        <span>
-          You may show my comment, with the name and town above, on the Vriksha Studios website. I can ask you to remove it. See our <Link href="/privacy">privacy policy</Link>.
+        <span><T k="You may show my comment, with the name and town above, on the Vriksha Studios website. I can ask you to remove it. See our" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>.
         </span>
       </label>
       <FieldError name="consent" errors={errors} />
       {/* A trap for bots: out of sight and out of the tab order */}
       <div className="newsletter-trap" aria-hidden="true">
-        <label>
-          Website
-          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <label><T k="Website" /><input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
       <button type="submit" className="btn primary block" disabled={busy || !hydrated}>
-        {busy ? "Sending…" : "Send my comment"}
+        <T k={busy ? "Sending…" : "Send my comment"} />
       </button>
-      <p className="small muted">We check the order number and phone only to make sure you are a customer. Nothing else about your order is shown.</p>
+      <p className="small muted"><T k="We check the order number and phone only to make sure you are a customer. Nothing else about your order is shown." /></p>
     </form>
   );
 }
