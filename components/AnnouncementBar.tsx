@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import Link from "next/link";
 import { getAnnouncement } from "@/lib/api";
 import { getSite } from "@/lib/settings";
@@ -8,7 +9,7 @@ import { getSite } from "@/lib/settings";
  */
 export async function AnnouncementBar() {
   const [a, { shop, announcement }] = await Promise.all([getAnnouncement(), getSite()]);
-  const link = a?.link_url ? (a.link_url.startsWith("/") ? <Link href={a.link_url}>{a.link_label || "Learn more"}</Link> : <a href={a.link_url} rel="noopener noreferrer">{a.link_label || "Learn more"}</a>) : null;
+  const link = a?.link_url ? (a.link_url.startsWith("/") ? <Link href={a.link_url}><T k={a.link_label || "Learn more"} /></Link> : <a href={a.link_url} rel="noopener noreferrer"><T k={a.link_label || "Learn more"} /></a>) : null;
   return (
     <div className="announce">
       {a ? (
@@ -17,12 +18,12 @@ export async function AnnouncementBar() {
           {link && <> · {link}</>}
         </>
       ) : (
-        <>{announcement}</>
+        <T k={announcement} />
       )}
       {shop.phone && (
         <>
           {" "}
-          · <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>Call {shop.phone}</a>
+          · <a href={`tel:${shop.phone.replace(/\s/g, "")}`}><T k="Call" />{" "}{shop.phone}</a>
         </>
       )}
     </div>

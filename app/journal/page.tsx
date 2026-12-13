@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDate, getPosts } from "@/lib/journal";
@@ -19,11 +20,9 @@ export default async function JournalPage() {
     <section className="section">
       <div className="wrap stack" style={{ gap: 32 }}>
         <div className="stack" style={{ gap: 8 }}>
-          <span className="eyebrow">Journal</span>
-          <h1>Notes from the workshop</h1>
-          <p className="muted" style={{ maxWidth: "60ch" }}>
-            Choosing wood, caring for carvings, and how a made-to-order piece comes together.
-          </p>
+          <span className="eyebrow"><T k="Journal" /></span>
+          <h1><T k="Notes from the workshop" /></h1>
+          <p className="muted" style={{ maxWidth: "60ch" }}><T k="Choosing wood, caring for carvings, and how a made-to-order piece comes together." /></p>
         </div>
 
         {posts.length ? (
@@ -37,8 +36,7 @@ export default async function JournalPage() {
                   </div>
                 ) : null}
                 <span className="small muted">
-                  {formatDate(p.date)} · {p.minutes} min read
-                </span>
+                  {formatDate(p.date)} · {p.minutes}{" "}<T k="min read" /></span>
                 <h2>{p.title}</h2>
                 <p className="muted">{p.description}</p>
                 {p.tags?.length ? (
@@ -54,7 +52,7 @@ export default async function JournalPage() {
             ))}
           </div>
         ) : (
-          <div className="alert info">No posts yet. Please check back soon.</div>
+          <div className="alert info"><T k="No posts yet. Please check back soon." /></div>
         )}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { CommentForm } from "@/components/CommentForm";
 
@@ -20,11 +21,9 @@ export default async function CommentPage(props: PageProps<"/comment">) {
     <section className="section">
       <div className="wrap stack" style={{ gap: 24, maxWidth: 760 }}>
         <div className="stack">
-          <span className="eyebrow">Ordered from us?</span>
-          <h1>Share your experience</h1>
-          <p className="muted">
-            Your words help other customers. You can write once your order is confirmed. We read every comment before it appears on the website.
-          </p>
+          <span className="eyebrow"><T k="Ordered from us?" /></span>
+          <h1><T k="Share your experience" /></h1>
+          <p className="muted"><T k="Your words help other customers. You can write once your order is confirmed. We read every comment before it appears on the website." /></p>
         </div>
         <CommentForm initial={orderFrom(order)} />
       </div>

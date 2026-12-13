@@ -1,10 +1,12 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import { useState } from "react";
 import { ApiError, checkDelivery } from "@/lib/api";
 
 /** "Do you deliver to my pincode?" box. onResult reports true/false/null (not checked). */
 export function DeliveryCheck({ onResult }: { onResult?: (ok: boolean | null) => void }) {
+  const t = useT();
   const [pin, setPin] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "yes" | "no" | "error">("idle");
   const [msg, setMsg] = useState("");
@@ -30,14 +32,14 @@ export function DeliveryCheck({ onResult }: { onResult?: (ok: boolean | null) =>
 
   return (
     <div className="field">
-      <label htmlFor="pin">Check delivery to your pincode</label>
+      <label htmlFor="pin">{t("Check delivery to your pincode")}</label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <input
           id="pin"
           className="input"
           inputMode="numeric"
           maxLength={6}
-          placeholder="6-digit pincode"
+          placeholder={t("6-digit pincode")}
           value={pin}
           onChange={(e) => {
             setPin(e.target.value.replace(/\D/g, ""));
@@ -47,13 +49,13 @@ export function DeliveryCheck({ onResult }: { onResult?: (ok: boolean | null) =>
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), check())}
         />
         <button type="button" className="btn outline" onClick={check} disabled={state === "busy"}>
-          {state === "busy" ? "Checking…" : "Check"}
+          {t(state === "busy" ? "Checking…" : "Check")}
         </button>
       </div>
       <div aria-live="polite" className="small">
-        {state === "yes" && <span className="chip ok">✓ We deliver to your area</span>}
-        {state === "no" && <div className="alert error">Sorry, we do not deliver there yet. Call us and we will see what we can do.</div>}
-        {state === "error" && <div className="muted">{msg}</div>}
+        {state === "yes" && <span className="chip ok">✓ {t("We deliver to your area")}</span>}
+        {state === "no" && <div className="alert error">{t("Sorry, we do not deliver there yet. Call us and we will see what we can do.")}</div>}
+        {state === "error" && <div className="muted">{t(msg)}</div>}
       </div>
     </div>
   );

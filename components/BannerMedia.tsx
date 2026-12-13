@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Image from "next/image";
 import { useState } from "react";
 import { mediaUrl } from "@/lib/api";
@@ -60,10 +61,9 @@ export function BannerMedia({ kind, imageUrl, embedUrl, watchUrl, title }: Props
               <path d="M8 5.5v13l11-6.5z" />
             </svg>
           </button>
-          <p className="small">Plays from {name} when you press play.</p>
+          <p className="small"><T k="Plays from" />{" "}{name}{" "}<T k="when you press play." /></p>
           {watchUrl && (
-            <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="small">
-              Open on {name}
+            <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="small"><T k="Open on" />{" "}{name}
             </a>
           )}
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { T } from "@/components/T";
+import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -24,6 +26,7 @@ const RULES = {
 export const LAST_ORDER_KEY = "vriksha-last-order";
 
 export function CheckoutForm() {
+  const t = useT();
   const { items, ready, total, clear } = useCart();
   const router = useRouter();
   const [pay, setPay] = useState<CheckoutInput["pay_option"]>("advance_upi");
@@ -51,13 +54,13 @@ export function CheckoutForm() {
     }
   }
 
-  if (!ready) return <p className="muted">Loading…</p>;
+  if (!ready) return <p className="muted">{t("Loading…")}</p>;
   if (!items.length) {
     return (
       <div className="card warm stack" style={{ alignItems: "flex-start" }}>
-        <p>Your cart is empty, so there is nothing to check out.</p>
+        <p>{t("Your cart is empty, so there is nothing to check out.")}</p>
         <Link href="/shop" className="btn primary">
-          Browse the shop
+          {t("Browse the shop")}
         </Link>
       </div>
     );
@@ -98,7 +101,7 @@ export function CheckoutForm() {
       const fromServer = err instanceof ApiError ? pickFields(err.fields, {}) : {};
       const mine = Object.fromEntries(Object.entries(fromServer).filter(([k]) => ORDER.includes(k)));
       if (Object.keys(mine).length) show(mine);
-      else setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      else setError(err instanceof ApiError ? err.message : t("Something went wrong. Please try again."));
       setBusy(false);
     }
   }
@@ -108,47 +111,46 @@ export function CheckoutForm() {
       <div className="stack" style={{ gap: 24 }}>
         <ErrorSummary errors={errors} labels={LABELS} order={ORDER} />
         <section className="card stack">
-          <h2 style={{ fontSize: "1.6rem" }}>Contact</h2>
+          <h2 style={{ fontSize: "1.6rem" }}>{t("Contact")}</h2>
           <div className="grid2">
             <div className="field">
-              <label htmlFor="name">Your name</label>
+              <label htmlFor="name">{t("Your name")}</label>
               <input id="name" name="name" className="input" required minLength={2} maxLength={100} autoComplete="name" {...fieldA11y("name", errors)} />
               <FieldError name="name" errors={errors} />
             </div>
             <div className="field">
-              <label htmlFor="phone">WhatsApp number</label>
+              <label htmlFor="phone">{t("WhatsApp number")}</label>
               <input id="phone" name="phone" className="input" type="tel" inputMode="tel" required autoComplete="tel" placeholder="98765 43210" {...fieldA11y("phone", errors, "phone-note")} />
               <FieldError name="phone" errors={errors} />
               <p id="phone-note" className="small muted">
-                We call or WhatsApp this number to confirm.
+                {t("We call or WhatsApp this number to confirm.")}
               </p>
             </div>
           </div>
           <div className="field">
-            <label htmlFor="email">Email (optional)</label>
+            <label htmlFor="email">{t("Email (optional)")}</label>
             <input id="email" name="email" className="input" type="email" autoComplete="email" maxLength={254} {...fieldA11y("email", errors, "email-note")} />
             <FieldError name="email" errors={errors} />
-            <p id="email-note" className="small muted">
-              If you add one, we email you when we receive your order, when it is confirmed and when we receive a payment. No other emails; see our <Link href="/privacy">privacy policy</Link>.
+            <p id="email-note" className="small muted"><T k="If you add one, we email you when we receive your order, when it is confirmed and when we receive a payment. No other emails; see our" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>.
             </p>
           </div>
         </section>
 
         <section className="card stack">
-          <h2 style={{ fontSize: "1.6rem" }}>Delivery address</h2>
+          <h2 style={{ fontSize: "1.6rem" }}>{t("Delivery address")}</h2>
           <div className="field">
-            <label htmlFor="address">Address</label>
-            <input id="address" name="address" className="input" required minLength={5} maxLength={300} autoComplete="street-address" placeholder="House or flat, street, landmark" {...fieldA11y("address", errors)} />
+            <label htmlFor="address">{t("Address")}</label>
+            <input id="address" name="address" className="input" required minLength={5} maxLength={300} autoComplete="street-address" placeholder={t("House or flat, street, landmark")} {...fieldA11y("address", errors)} />
             <FieldError name="address" errors={errors} />
           </div>
           <div className="grid2">
             <div className="field">
-              <label htmlFor="town">Town or area</label>
+              <label htmlFor="town">{t("Town or area")}</label>
               <input id="town" name="town" className="input" required minLength={2} maxLength={100} autoComplete="address-level2" {...fieldA11y("town", errors)} />
               <FieldError name="town" errors={errors} />
             </div>
             <div className="field">
-              <label htmlFor="pincode">Pincode</label>
+              <label htmlFor="pincode">{t("Pincode")}</label>
               <input
                 id="pincode"
                 name="pincode"
@@ -158,46 +160,46 @@ export function CheckoutForm() {
                 pattern="\d{6}"
                 maxLength={6}
                 autoComplete="postal-code"
-                placeholder="6 digits"
+                placeholder={t("6-digit pincode")}
                 onChange={(e) => onPincode(e.target.value.trim())}
                 {...fieldA11y("pincode", errors, "pincode-hint")}
               />
               <FieldError name="pincode" errors={errors} />
               <p id="pincode-hint" className={`field-hint ${area === "yes" ? "ok" : area === "no" ? "bad" : ""}`} aria-live="polite">
-                {area === "yes" && "✓ We deliver to this pincode."}
-                {area === "no" && "We do not deliver here yet. You can still place the order and we will call to see what is possible."}
+                {area === "yes" && `✓ ${t("We deliver to your area")}`}
+                {area === "no" && t("We do not deliver here yet. You can still place the order and we will call to see what is possible.")}
               </p>
             </div>
           </div>
           <div className="field">
-            <label htmlFor="note">Note for the delivery team (optional)</label>
-            <textarea id="note" name="note" className="textarea" maxLength={500} placeholder="Gate code, preferred time, floor" />
+            <label htmlFor="note">{t("Note for the delivery team (optional)")}</label>
+            <textarea id="note" name="note" className="textarea" maxLength={500} placeholder={t("Gate code, preferred time, floor")} />
           </div>
         </section>
 
-        <section className="card stack" role="radiogroup" aria-label="How would you like to pay?">
-          <h2 style={{ fontSize: "1.6rem" }}>How would you like to pay?</h2>
+        <section className="card stack" role="radiogroup" aria-label={t("How would you like to pay?")}>
+          <h2 style={{ fontSize: "1.6rem" }}>{t("How would you like to pay?")}</h2>
           <label className={`option${payOption === "advance_upi" ? " on" : ""}`}>
             <input type="radio" name="pay" checked={payOption === "advance_upi"} onChange={() => setPay("advance_upi")} />
             <span className="stack" style={{ gap: 4 }}>
-              <strong>Pay an advance by UPI after we confirm</strong>
-              <span className="muted small">We call you, agree the advance, and share the UPI details. Required for made-to-order pieces.</span>
+              <strong>{t("Pay an advance by UPI after we confirm")}</strong>
+              <span className="muted small">{t("We call you, agree the advance, and share the UPI details. Required for made-to-order pieces.")}</span>
             </span>
           </label>
           <label className={`option${payOption === "on_delivery" ? " on" : ""}${hasBespoke ? " disabled" : ""}`}>
             <input type="radio" name="pay" disabled={hasBespoke} checked={payOption === "on_delivery"} onChange={() => setPay("on_delivery")} />
             <span className="stack" style={{ gap: 4 }}>
-              <strong>Pay on delivery</strong>
+              <strong>{t("Pay on delivery")}</strong>
               <span className="muted small">
-                {hasBespoke ? "Not available: your cart has a made-to-order piece." : "Cash or UPI to our team when the piece arrives. Pieces in stock only."}
+                {t(hasBespoke ? "Not available: your cart has a made-to-order piece." : "Cash or UPI to our team when the piece arrives. Pieces in stock only.")}
               </span>
             </span>
           </label>
         </section>
       </div>
 
-      <aside className="card warm stack" aria-label="Your order">
-        <h2 style={{ fontSize: "1.7rem" }}>Your order</h2>
+      <aside className="card warm stack" aria-label={t("Your order")}>
+        <h2 style={{ fontSize: "1.7rem" }}>{t("Your order")}</h2>
         {items.map((i) => (
           <div className="sum-row small" key={i.slug}>
             <span className="muted">
@@ -207,37 +209,36 @@ export function CheckoutForm() {
           </div>
         ))}
         <div className="sum-row total">
-          <span>Total</span>
+          <span>{t("Total")}</span>
           <span>{rupees(total)}</span>
         </div>
-        <p className="small muted">Any delivery charge is told to you when we call, before you pay.</p>
+        <p className="small muted">{t("Any delivery charge is told to you when we call, before you pay.")}</p>
         <div className="stack" style={{ gap: 8 }}>
-          <strong className="small">What happens next</strong>
+          <strong className="small">{t("What happens next")}</strong>
           <ol className="next-steps small">
             <li>
               <span className="num">1</span>
-              <span>You place the order. <strong>Nothing is charged now.</strong></span>
+              <span>{t("You place the order.")} <strong>{t("Nothing is charged now.")}</strong></span>
             </li>
             <li>
               <span className="num">2</span>
-              <span>We call or WhatsApp you to confirm the price{makingDays > 0 ? `, the making time (about ${makingDays} days)` : ""} and the delivery day.</span>
+              <span>{t("We call or WhatsApp you to confirm the price and the delivery day.")}{makingDays > 0 ? ` (${t("about {n} days", { n: makingDays })})` : ""}</span>
             </li>
             <li>
               <span className="num">3</span>
-              <span>{payOption === "advance_upi" ? "You pay the advance by UPI and we start work." : "You pay cash or UPI when it arrives."}</span>
+              <span>{t(payOption === "advance_upi" ? "You pay the advance by UPI and we start work." : "You pay cash or UPI when it arrives.")}</span>
             </li>
           </ol>
         </div>
         {error && (
           <div className="alert error" role="alert">
-            {error}
+            <T k={error} />
           </div>
         )}
         <button type="submit" className="btn primary block" disabled={busy || !hydrated}>
-          {busy ? "Placing order…" : "Place order (nothing to pay now)"}
+          {t(busy ? "Placing order…" : "Place order (nothing to pay now)")}
         </button>
-        <p className="small muted">
-          By placing the order you agree that we will contact you to confirm the price and delivery date before any payment. We use your details only for your order; see our <Link href="/privacy">privacy policy</Link>, <Link href="/terms">terms of sale</Link> and <Link href="/refunds">cancellations and refunds</Link>.
+        <p className="small muted"><T k="By placing the order you agree that we will contact you to confirm the price and delivery date before any payment. We use your details only for your order; see our" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>, <Link href="/terms"><T k="terms of sale" /></Link>{" "}<T k="and" />{" "}<Link href="/refunds"><T k="cancellations and refunds" /></Link>.
         </p>
       </aside>
     </form>

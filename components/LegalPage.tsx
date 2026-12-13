@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { POLICY_LINKS } from "@/lib/legal";
@@ -10,19 +11,19 @@ export async function LegalPage({ title, intro, children }: { title: string; int
     <section className="section">
       <div className="wrap legal stack" style={{ gap: 20, maxWidth: 760 }}>
         <div className="stack" style={{ gap: 8 }}>
-          <h1>{title}</h1>
-          <p className="small muted">Last updated {POLICY.updated}</p>
-          <p className="muted">{intro}</p>
+          <h1><T k={title} /></h1>
+          <p className="small muted"><T k="Last updated" /> {POLICY.updated}</p>
+          <p className="muted"><T k={intro} /></p>
         </div>
         {children}
         <div className="card warm stack" style={{ gap: 6 }}>
-          <strong>Questions about this page?</strong>
+          <strong><T k="Questions about this page?" /></strong>
           <p>
-            Write to <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>
+            <T k="Write to" /> <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>
             {SHOP.phone ? (
               <>
                 {" "}
-                or call <a href={`tel:${SHOP.phone.replace(/\s/g, "")}`}>{SHOP.phone}</a>
+                <T k="or call" /> <a href={`tel:${SHOP.phone.replace(/\s/g, "")}`}>{SHOP.phone}</a>
               </>
             ) : null}
             .
@@ -32,7 +33,7 @@ export async function LegalPage({ title, intro, children }: { title: string; int
         <nav aria-label="Policies" className="row small" style={{ gap: 16, flexWrap: "wrap" }}>
           {POLICY_LINKS.map((l) => (
             <Link key={l.href} href={l.href}>
-              {l.label}
+              <T k={l.label} />
             </Link>
           ))}
         </nav>

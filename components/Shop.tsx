@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/lib/api";
@@ -13,6 +14,7 @@ import { ProductCard } from "./ProductCard";
  * shared, bookmarked, and the back button works.
  */
 export function Shop({ products }: { products: Product[] }) {
+  const tr = useT();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -79,14 +81,14 @@ export function Shop({ products }: { products: Product[] }) {
     <div className="stack" style={{ gap: 24 }}>
       {(showKinds || categories.length > 0) && (
         <div className="stack" style={{ gap: 10 }}>
-          <div className="filters" role="group" aria-label="Kind of piece">
+          <div className="filters" role="group" aria-label={tr("Kind of piece")}>
             <button className="filter" aria-pressed={!filters.type && !filters.category} onClick={() => update({ type: null, category: null })}>
-              All pieces
+              {tr("All pieces")}
             </button>
             {showKinds &&
               kinds.map((t) => (
                 <button key={t} className="filter" aria-pressed={filters.type === t} onClick={() => pickType(t)}>
-                  {TYPES[t]}
+                  {tr(TYPES[t])}
                 </button>
               ))}
             {categories.map((c) => (
@@ -99,18 +101,18 @@ export function Shop({ products }: { products: Product[] }) {
       )}
 
       <button type="button" className="btn outline filters-toggle" aria-expanded={toolsOpen} aria-controls="shop-tools" onClick={() => setToolsOpen((o) => !o)}>
-        {toolsOpen ? "Hide search and filters" : `Search, filters and sort${active > 0 ? ` (${active} on)` : ""}`}
+        {toolsOpen ? tr("Hide search and filters") : `${tr("Search, filters and sort")}${active > 0 ? ` (${active})` : ""}`}
       </button>
       <div id="shop-tools" className={`shop-tools${toolsOpen ? " open" : ""}`}>
         <div className="field">
-          <label htmlFor="q">Search</label>
-          <input id="q" className="input" type="search" placeholder="Search pieces" value={q} onChange={(e) => onSearch(e.target.value)} />
+          <label htmlFor="q">{tr("Search")}</label>
+          <input id="q" className="input" type="search" placeholder={tr("Search pieces")} value={q} onChange={(e) => onSearch(e.target.value)} />
         </div>
         {woods.length > 0 && (
           <div className="field">
-            <label htmlFor="wood">Wood</label>
+            <label htmlFor="wood">{tr("Wood")}</label>
             <select id="wood" className="select" value={woods.find((w) => same(filters.wood, w)) ?? ""} onChange={(e) => update({ wood: e.target.value || null })}>
-              <option value="">Any wood</option>
+              <option value="">{tr("Any wood")}</option>
               {woods.map((w) => (
                 <option key={w} value={w}>
                   {w}
@@ -121,7 +123,7 @@ export function Shop({ products }: { products: Product[] }) {
         )}
         <div className="field">
           <span className="label" id="price-label">
-            Price (₹)
+            {tr("Price")} (₹)
           </span>
           <div className="row" style={{ gap: 8, flexWrap: "nowrap" }} role="group" aria-labelledby="price-label">
             {/* keyed on the address value, so "Clear filters" and the back button reset the boxes */}
@@ -129,7 +131,7 @@ export function Shop({ products }: { products: Product[] }) {
               key={`min-${params.get("min") ?? ""}`}
               className="input"
               inputMode="numeric"
-              aria-label="Lowest price"
+              aria-label={tr("Lowest price")}
               placeholder={Number.isFinite(lowest) ? String(Math.floor(lowest)) : "Min"}
               defaultValue={params.get("min") ?? ""}
               onBlur={(e) => update({ min: parseRupees(e.target.value) === null ? null : String(parseRupees(e.target.value)) })}
@@ -140,7 +142,7 @@ export function Shop({ products }: { products: Product[] }) {
               key={`max-${params.get("max") ?? ""}`}
               className="input"
               inputMode="numeric"
-              aria-label="Highest price"
+              aria-label={tr("Highest price")}
               placeholder={Number.isFinite(highest) ? String(Math.ceil(highest)) : "Max"}
               defaultValue={params.get("max") ?? ""}
               onBlur={(e) => update({ max: parseRupees(e.target.value) === null ? null : String(parseRupees(e.target.value)) })}
@@ -149,11 +151,11 @@ export function Shop({ products }: { products: Product[] }) {
           </div>
         </div>
         <div className="field">
-          <label htmlFor="sort">Sort by</label>
+          <label htmlFor="sort">{tr("Sort by")}</label>
           <select id="sort" className="select" value={filters.sort} onChange={(e) => update({ sort: e.target.value === DEFAULT_SORT ? null : e.target.value })}>
             {Object.entries(SORTS).map(([key, label]) => (
               <option key={key} value={key}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </select>
@@ -163,18 +165,18 @@ export function Shop({ products }: { products: Product[] }) {
       <div className="row between">
         <label className="check">
           <input type="checkbox" checked={filters.ready} onChange={(e) => update({ ready: e.target.checked ? "1" : null })} />
-          Ready to ship only
+          {tr("Ready to ship only")}
         </label>
         <div className="row" style={{ gap: 14 }}>
           <p className="muted small" aria-live="polite">
-            {shown.length} {shown.length === 1 ? "piece" : "pieces"}
+            {tr(shown.length === 1 ? "{n} piece" : "{n} pieces", { n: shown.length })}
             {filters.min !== null || filters.max !== null
-              ? ` · ${filters.min !== null ? rupees(filters.min) : "any"} to ${filters.max !== null ? rupees(filters.max) : "any"}`
+              ? ` · ${filters.min !== null ? rupees(filters.min) : "…"} – ${filters.max !== null ? rupees(filters.max) : "…"}`
               : ""}
           </p>
           {active > 0 && (
             <button type="button" className="link-btn small" onClick={clearAll}>
-              Clear filters ({active})
+              {tr("Clear filters")} ({active})
             </button>
           )}
         </div>
@@ -189,13 +191,13 @@ export function Shop({ products }: { products: Product[] }) {
         </div>
       ) : (
         <div className="alert info">
-          Nothing matches.{" "}
+          {tr("Nothing matches.")}{" "}
           {active > 0 && (
             <button type="button" className="link-btn" onClick={clearAll}>
-              Clear the filters
+              {tr("Clear filters")}
             </button>
           )}{" "}
-          or ask us for a custom piece.
+          {tr("Or ask us for a custom piece.")}
         </div>
       )}
     </div>
