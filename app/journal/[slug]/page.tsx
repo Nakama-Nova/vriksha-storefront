@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,13 +60,12 @@ export default async function PostPage(props: PageProps<"/journal/[slug]">) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="wrap stack" style={{ gap: 24, maxWidth: 760 }}>
         <p className="small muted">
-          <Link href="/">Home</Link> / <Link href="/journal">Journal</Link> / {post.title}
+          <Link href="/"><T k="Home" /></Link> / <Link href="/journal"><T k="Journal" /></Link> / {post.title}
         </p>
         <header className="stack" style={{ gap: 10 }}>
           <h1>{post.title}</h1>
           <p className="small muted">
-            {formatDate(post.date)} · {post.minutes} min read
-          </p>
+            {formatDate(post.date)} · {post.minutes}{" "}<T k="min read" /></p>
         </header>
         {post.cover ? (
           <div className="photo post-hero">
@@ -77,24 +77,18 @@ export default async function PostPage(props: PageProps<"/journal/[slug]">) {
           <Body />
         </div>
         <div className="card warm stack" style={{ gap: 10 }}>
-          <strong>Looking for a piece of your own?</strong>
-          <p>Browse what we have made, or tell us what you have in mind and we will build it.</p>
+          <strong><T k="Looking for a piece of your own?" /></strong>
+          <p><T k="Browse what we have made, or tell us what you have in mind and we will build it." /></p>
           <div className="row">
-            <Link className="btn primary" href="/shop">
-              Browse the shop
-            </Link>
-            <Link className="btn outline" href="/custom">
-              Ask for a custom piece
-            </Link>
+            <Link className="btn primary" href="/shop"><T k="Browse the shop" /></Link>
+            <Link className="btn outline" href="/custom"><T k="Ask for a custom piece" /></Link>
           </div>
         </div>
         <div className="card stack" style={{ gap: 10 }}>
-          <strong>Get new posts by email</strong>
+          <strong><T k="Get new posts by email" /></strong>
           <NewsletterForm source="journal" />
         </div>
-        <Link href="/journal" className="small">
-          ← All posts
-        </Link>
+        <Link href="/journal" className="small"><T k="← All posts" /></Link>
       </div>
     </article>
   );

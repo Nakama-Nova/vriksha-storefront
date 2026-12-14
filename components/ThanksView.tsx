@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getPaymentInfo, type PaymentInfo, type PublicOrder } from "@/lib/api";
@@ -46,41 +47,37 @@ export function ThanksView() {
       <div className="num" style={{ width: 72, height: 72, fontSize: "2rem" }} aria-hidden="true">
         ✓
       </div>
-      <h1>{first ? `Thank you, ${first}!` : "Thank you!"}</h1>
+      <h1>{first ? <T k="Thank you, {name}!" v={{ name: first }} /> : <T k="Thank you!" />}</h1>
       {order ? (
-        <p className="muted" style={{ fontSize: "1.1rem" }}>
-          We have received your order <strong>{order.order_number}</strong> ({rupees(order.total)}). We will call or WhatsApp you to confirm the price and delivery date.
-        </p>
+        <p className="muted" style={{ fontSize: "1.1rem" }}><T k="We have received your order" />{" "}<strong>{order.order_number}</strong> ({rupees(order.total)}<T k="). We will call or WhatsApp you to confirm the price and delivery date." /></p>
       ) : (
-        <p className="muted">We have received your order and will call or WhatsApp you to confirm.</p>
+        <p className="muted"><T k="We have received your order and will call or WhatsApp you to confirm." /></p>
       )}
-      <p className="small muted">If you gave an email address, a confirmation should reach it within a few minutes. Please look in your spam folder too.</p>
+      <p className="small muted"><T k="If you gave an email address, a confirmation should reach it within a few minutes. Please look in your spam folder too." /></p>
 
       <div className="card stack" style={{ textAlign: "left", width: "100%" }}>
-        <h2 style={{ fontSize: "1.8rem" }}>What happens next</h2>
+        <h2 style={{ fontSize: "1.8rem" }}><T k="What happens next" /></h2>
         <ol className="steps">
           <li>
             <span className="num">1</span>
             <span>
-              <strong>We confirm with you</strong>
+              <strong><T k="We confirm with you" /></strong>
               <br />
-              <span className="muted small">A quick call or WhatsApp to agree the details and the delivery date.</span>
+              <span className="muted small"><T k="A quick call or WhatsApp to agree the details and the delivery date." /></span>
             </span>
           </li>
           {upfront && (
             <li>
               <span className="num">2</span>
               <span>
-                <strong>You pay the advance{cash ? " by cash or UPI" : " by UPI"}</strong>
+                <strong><T k="You pay the advance" /><T k={cash ? " by cash or UPI" : " by UPI"} /></strong>
                 <br />
                 <span className="muted small">
                   {upiId ? (
-                    <>
-                      Pay to <strong>{upiId}</strong>
-                      {pay?.payee_name ? ` (${pay.payee_name})` : ""}, quoting your order number{cash ? ", or pay cash at the shop" : ""}. We note it against your order.
-                    </>
+                    <><T k="Pay to" />{" "}<strong>{upiId}</strong>
+                      {pay?.payee_name ? ` (${pay.payee_name})` : ""}<T k=", quoting your order number" /><T k={cash ? ", or pay cash at the shop" : ""} /><T k=". We note it against your order." /></>
                   ) : (
-                    "We will share the UPI details when we call you."
+                    <T k="We will share the UPI details when we call you." />
                   )}
                 </span>
               </span>
@@ -89,21 +86,17 @@ export function ThanksView() {
           <li>
             <span className="num">{upfront ? 3 : 2}</span>
             <span>
-              <strong>We build and deliver</strong>
+              <strong><T k="We build and deliver" /></strong>
               <br />
-              <span className="muted small">You can follow progress on the Track order page{order ? ` with ${order.order_number}` : ""}.</span>
+              <span className="muted small"><T k="You can follow progress on the Track order page" />{order ? ` (${order.order_number})` : ""}.</span>
             </span>
           </li>
         </ol>
       </div>
 
       <div className="row" style={{ justifyContent: "center" }}>
-        <Link href="/track" className="btn primary">
-          Track this order
-        </Link>
-        <Link href="/shop" className="btn outline">
-          Continue shopping
-        </Link>
+        <Link href="/track" className="btn primary"><T k="Track this order" /></Link>
+        <Link href="/shop" className="btn outline"><T k="Continue shopping" /></Link>
       </div>
     </div>
   );

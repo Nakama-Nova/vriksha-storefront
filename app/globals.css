@@ -24,12 +24,19 @@
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* The visitor's text size: every size in this file is in rem, so all text follows */
+html[data-text="large"] {
+  font-size: 115%;
+}
+html[data-text="xlarge"] {
+  font-size: 130%;
+}
 body {
   margin: 0;
   background: var(--surface);
   color: var(--text);
   font-family: var(--body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
 }
 img {
@@ -123,6 +130,60 @@ p {
 }
 .skip:focus {
   left: 8px;
+}
+
+/* Text size and language, above everything */
+.prefs {
+  background: var(--warm);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+.prefs .wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.text-sizes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.text-sizes button,
+.lang-select {
+  min-height: 36px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brown);
+  font-family: var(--body);
+  cursor: pointer;
+}
+.text-sizes button {
+  min-width: 36px;
+  font-weight: 700;
+}
+.text-sizes button[aria-pressed="true"] {
+  background: var(--brown);
+  border-color: var(--brown);
+  color: #fff;
+}
+/* fixed px: the three letters must look different from each other whatever size is chosen */
+.size-normal {
+  font-size: 14px;
+}
+.size-large {
+  font-size: 17px;
+}
+.size-xlarge {
+  font-size: 20px;
+}
+.lang-select {
+  font-size: 0.9rem;
+  padding: 0 8px;
 }
 
 /* Announcement + header */
@@ -1255,8 +1316,9 @@ model-viewer {
   text-overflow: ellipsis;
 }
 .buybar .btn {
-  flex: none;
-  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: center;
   padding-inline: 20px;
 }
 
@@ -2064,7 +2126,8 @@ model-viewer {
   margin: 0;
 }
 .trust-icons {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-wrap: anywhere;
   gap: 8px;
   padding: 14px 0;
   border-block: 1px solid var(--line);
@@ -2163,5 +2226,25 @@ model-viewer {
   }
   .info-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long Indian-language words must wrap, never widen the page. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+
+/* A long menu (large text, longer languages) takes a second line instead of squeezing out the logo and cart. */
+.logo {
+  flex: none;
+}
+@media (min-width: 861px) {
+  .nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    min-width: 0;
   }
 }

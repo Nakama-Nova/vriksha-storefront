@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ApiError, type Product, type PublicOrder } from "@/lib/api";
@@ -24,7 +25,7 @@ const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : "So
 export function Account() {
   const hydrated = useHydrated();
   const token = useSyncExternalStore(watchAccount, accountToken, () => null);
-  if (!hydrated) return <p className="muted">Loading…</p>;
+  if (!hydrated) return <p className="muted"><T k="Loading…" /></p>;
   return token ? <MyAccount /> : <SignIn />;
 }
 
@@ -68,49 +69,44 @@ function SignIn() {
       {!sent && <GoogleSignIn />}
       {!sent ? (
         <form className="stack" style={{ gap: 14 }} onSubmit={send}>
-          <p>Enter your email and we will send you a 6-digit code. There is no password to remember.</p>
+          <p><T k="Enter your email and we will send you a 6-digit code. There is no password to remember." /></p>
           <div className="field">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email"><T k="Email" /></label>
             <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? "Sending…" : "Email me a code"}
+            <T k={busy ? "Sending…" : "Email me a code"} />
           </button>
         </form>
       ) : (
         <form className="stack" style={{ gap: 14 }} onSubmit={enter}>
-          <p>
-            We sent a code to <strong>{email}</strong>. It works for a few minutes.
-          </p>
+          <p><T k="We sent a code to" />{" "}<strong>{email}</strong><T k=". It works for a few minutes." /></p>
           <div className="field">
-            <label htmlFor="code">6-digit code</label>
+            <label htmlFor="code"><T k="6-digit code" /></label>
             <input id="code" name="code" className="input" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" autoFocus />
           </div>
           {first && (
             <>
               <div className="field">
-                <label htmlFor="name">Your name</label>
+                <label htmlFor="name"><T k="Your name" /></label>
                 <input id="name" name="name" className="input" required maxLength={100} autoComplete="name" />
               </div>
               <label className="row" style={{ gap: 8 }}>
                 <input type="checkbox" name="terms" required />
-                <span>
-                  I accept the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>
+                <span><T k="I accept the" />{" "}<Link href="/terms"><T k="terms" /></Link>{" "}<T k="and" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>
                 </span>
               </label>
             </>
           )}
           <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? "Checking…" : "Sign in"}
+            <T k={busy ? "Checking…" : "Sign in"} />
           </button>
-          <button type="button" className="btn outline" onClick={() => setSent(false)}>
-            Use a different email
-          </button>
+          <button type="button" className="btn outline" onClick={() => setSent(false)}><T k="Use a different email" /></button>
         </form>
       )}
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
     </div>
@@ -168,7 +164,7 @@ function MyAccount() {
     return error ? (
       <div className="stack" style={{ gap: 12 }}>
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
         <button
           type="button"
@@ -178,62 +174,54 @@ function MyAccount() {
             setError("");
             load();
           }}
-        >
-          Try again
-        </button>
+        ><T k="Try again" /></button>
       </div>
     ) : (
-      <p className="muted">Loading…</p>
+      <p className="muted"><T k="Loading…" /></p>
     );
   }
 
   return (
     <div className="stack" style={{ gap: 32 }}>
       <div className="row between">
-        <p>
-          Signed in as <strong>{me.email}</strong>
+        <p><T k="Signed in as" />{" "}<strong>{me.email}</strong>
         </p>
-        <button type="button" className="btn outline" onClick={forgetAccount}>
-          Sign out
-        </button>
+        <button type="button" className="btn outline" onClick={forgetAccount}><T k="Sign out" /></button>
       </div>
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
 
       <div className="stack" style={{ gap: 14 }}>
-        <h2>My orders</h2>
+        <h2><T k="My orders" /></h2>
         {orders.length === 0 && (
-          <p className="muted">
-            No orders yet. Orders you place with this email show up here. <Link href="/shop">Browse the collection</Link>.
+          <p className="muted"><T k="No orders yet. Orders you place with this email show up here." />{" "}<Link href="/shop"><T k="Browse the collection" /></Link>.
           </p>
         )}
         {orders.map((o) => (
           <div className="card stack" key={o.order_number} style={{ gap: 8 }}>
             <div className="row between">
               <strong>{o.order_number}</strong>
-              <span className="chip">{STATUS[o.status] ?? o.status}</span>
+              <span className="chip"><T k={STATUS[o.status] ?? o.status} /></span>
             </div>
-            <p className="small muted">
-              Placed on {dateText(o.placed_on)}
+            <p className="small muted"><T k="Placed on" />{" "}{dateText(o.placed_on)}
               {o.expected_delivery ? ` · Expected delivery ${dateText(o.expected_delivery)}` : ""}
             </p>
             <p>{o.items.map((l) => `${l.name} × ${l.quantity}`).join(", ")}</p>
             {Number(o.total) > 0 && (
-              <p className="small">
-                Total {rupees(o.total)} · Balance due {rupees(o.balance_due)}
+              <p className="small"><T k="Total" />{" "}{rupees(o.total)}{" "}<T k="· Balance due" />{" "}{rupees(o.balance_due)}
               </p>
             )}
-            <Link href={`/track?order=${encodeURIComponent(o.order_number)}`}>Track or pay</Link>
+            <Link href={`/track?order=${encodeURIComponent(o.order_number)}`}><T k="Track or pay" /></Link>
           </div>
         ))}
       </div>
 
       {picks.length > 0 && (
         <div className="related stack" style={{ gap: 20 }}>
-          <h2>Picked for you</h2>
+          <h2><T k="Picked for you" /></h2>
           <div className="grid-products">
             {picks.map((p) => (
               <ProductCard key={p.slug} product={p} />
@@ -243,32 +231,26 @@ function MyAccount() {
       )}
 
       <form className="card stack" style={{ gap: 14, maxWidth: 460 }} onSubmit={save}>
-        <h2>My details</h2>
+        <h2><T k="My details" /></h2>
         <div className="field">
-          <label htmlFor="my-name">Name</label>
+          <label htmlFor="my-name"><T k="Name" /></label>
           <input id="my-name" name="name" className="input" maxLength={100} defaultValue={me.name ?? ""} autoComplete="name" />
         </div>
         <div className="field">
-          <label htmlFor="my-phone">Phone</label>
+          <label htmlFor="my-phone"><T k="Phone" /></label>
           <input id="my-phone" name="phone" className="input" type="tel" defaultValue={me.phone ?? ""} autoComplete="tel" />
         </div>
         <label className="row" style={{ gap: 8 }}>
           <input type="checkbox" name="news" defaultChecked={me.marketing_consent} />
-          <span>Tell me about new pieces</span>
+          <span><T k="Tell me about new pieces" /></span>
         </label>
-        <button type="submit" className="btn primary">
-          Save
-        </button>
+        <button type="submit" className="btn primary"><T k="Save" /></button>
         {saved && (
-          <div className="alert ok" role="status">
-            Saved.
-          </div>
+          <div className="alert ok" role="status"><T k="Saved." /></div>
         )}
       </form>
 
-      <button type="button" className="btn outline" onClick={remove} style={{ alignSelf: "flex-start" }}>
-        Delete my account
-      </button>
+      <button type="button" className="btn outline" onClick={remove} style={{ alignSelf: "flex-start" }}><T k="Delete my account" /></button>
     </div>
   );
 }

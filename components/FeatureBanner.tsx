@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import Link from "next/link";
 import { getBanner } from "@/lib/api";
 import { BannerMedia } from "./BannerMedia";
@@ -10,11 +11,11 @@ export async function FeatureBanner() {
   const button = b.button_url ? (
     b.button_url.startsWith("/") ? (
       <Link href={b.button_url} className="btn primary">
-        {b.button_label || "Learn more"}
+        <T k={b.button_label || "Learn more"} />
       </Link>
     ) : (
       <a href={b.button_url} className="btn primary" rel="noopener noreferrer">
-        {b.button_label || "Learn more"}
+        <T k={b.button_label || "Learn more"} />
       </a>
     )
   ) : null;

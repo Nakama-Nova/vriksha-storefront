@@ -1,7 +1,8 @@
-import { POLICY } from "@/lib/legal";
+import { T } from "@/components/T";
+import { getSite } from "@/lib/settings";
 
-// Reasons to feel safe buying here. Every line is something the shop's own policy pages promise
-// (see lib/legal.ts and /delivery, /terms, /refunds); change the page and this together.
+// Reasons to feel safe buying here. The owner can reword them in the staff app; these are the usual words.
+// Every line should be something the shop's own policy pages promise (see /delivery, /terms, /refunds).
 const POINTS = [
   {
     title: "Made in our own workshop",
@@ -20,14 +21,16 @@ const POINTS = [
   },
   {
     title: "We put it right",
-    text: `Tell us within ${POLICY.reportWithinHours} hours of delivery if anything is wrong, and we will fix it.`,
+    text: "",
     icon: "M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5L16 9.5",
   },
 ] as const;
 
 /** `bar` is a row for the home page; `list` is a compact stack; `icons` is titles only, side by side under the price. */
-export function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list" | "icons"; only?: number[] }) {
-  const shown = only ? POINTS.filter((_, i) => only.includes(i)) : POINTS;
+export async function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list" | "icons"; only?: number[] }) {
+  const { policy, trustPoints } = await getSite();
+  const points = POINTS.map((p, i) => ({ ...p, text: p.text || "Tell us within {hours} hours of delivery if anything is wrong, and we will fix it.", ...trustPoints?.[i] }));
+  const shown = only ? points.filter((_, i) => only.includes(i)) : points;
   return (
     <ul className={`trust trust-${variant}`}>
       {shown.map((p) => (
@@ -36,8 +39,8 @@ export function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list
             <path d={p.icon} />
           </svg>
           <span>
-            <strong>{p.title}</strong>
-            {variant !== "icons" && <span className="muted small">{p.text}</span>}
+            <strong><T k={p.title} /></strong>
+            {variant !== "icons" && <span className="muted small"><T k={p.text} v={{ hours: policy.reportWithinHours }} /></span>}
           </span>
         </li>
       ))}

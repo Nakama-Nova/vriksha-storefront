@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/prefs";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +19,7 @@ const LINKS = [
 
 export function Header() {
   const { count } = useCart();
+  const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -46,7 +48,7 @@ export function Header() {
               aria-current={path === l.href || path.startsWith(`${l.href}/`) ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              {l.label}
+              {t(l.label)}
             </Link>
           ))}
         </nav>
@@ -55,7 +57,7 @@ export function Header() {
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 4h2.500l2.200 11h10.100l2-8H6.200M9.500 20a.5.5 0 1 0 0-.01M17 20a.5.5 0 1 0 0-.01" />
             </svg>
-            <span>Cart</span>
+            <span>{t("Cart")}</span>
             {count > 0 && <span className="cart-count">{count}</span>}
           </Link>
           <button
@@ -65,7 +67,7 @@ export function Header() {
             aria-controls="main-nav"
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? "Close" : "Menu"}
+            {t(open ? "Close" : "Menu")}
           </button>
         </div>
       </div>

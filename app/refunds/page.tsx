@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Cancellations and refunds" };
 
-export default function RefundsPage() {
+export default async function RefundsPage() {
+  const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <LegalPage
+      slot="refunds"
       title="Cancellations and refunds"
       intro="Most of what we sell is made for you, so the rules depend on whether work has started. We have tried to make them fair and clear. Contact us as early as you can: it is usually easy to sort out."
     >

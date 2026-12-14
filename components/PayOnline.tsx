@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { T } from "@/components/T";
+import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, confirmPayment, startPayment, type PublicOrder } from "@/lib/api";
-import { SHOP } from "@/lib/legal";
+import { getSite, type Site } from "@/lib/settings";
 import { rupees } from "@/lib/format";
 
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
@@ -30,6 +31,10 @@ export function PayOnline({ order, phone, onPaid }: { order: PublicOrder; phone:
   const [amount, setAmount] = useState(order.balance_due);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [site, setSite] = useState<Site | null>(null); // the shop's name and smallest payment, as saved
+  useEffect(() => {
+    getSite().then(setSite);
+  }, []);
 
   const say = (err: unknown, fallback: string) => setError(err instanceof ApiError ? err.message : fallback);
 
@@ -45,7 +50,7 @@ export function PayOnline({ order, phone, onPaid }: { order: PublicOrder; phone:
         order_id: started.gateway_order_id,
         amount: started.amount_paise,
         currency: "INR",
-        name: SHOP.name,
+        name: (site ?? (await getSite())).shop.name,
         description: `Order ${started.order_number}`,
         prefill: { contact: phone },
         modal: { ondismiss: () => setBusy(false) },
@@ -75,17 +80,17 @@ export function PayOnline({ order, phone, onPaid }: { order: PublicOrder; phone:
     <form className="stack" style={{ gap: 8 }} onSubmit={pay}>
       <div className="row" style={{ alignItems: "flex-end" }}>
         <div className="field" style={{ flex: "0 1 220px" }}>
-          <label htmlFor="pay-amount">Amount to pay now (₹)</label>
-          <input id="pay-amount" className="input" type="number" inputMode="decimal" step="0.01" min={Math.min(100, Number(order.balance_due))} max={order.balance_due} required value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <label htmlFor="pay-amount"><T k="Amount to pay now (₹)" /></label>
+          <input id="pay-amount" className="input" type="number" inputMode="decimal" step="0.01" min={Math.min(site?.minOnlinePayment ?? 1, Number(order.balance_due))} max={order.balance_due} required value={amount} onChange={(e) => setAmount(e.target.value)} />
         </div>
         <button type="submit" className="btn primary" disabled={busy}>
-          {busy ? "Opening…" : `Pay ${rupees(amount || "0")} online`}
+          {busy ? <T k="Opening…" /> : <T k="Pay {amount} online" v={{ amount: rupees(amount || "0") }} />}
         </button>
       </div>
-      <p className="small muted">Cards, UPI and net banking, through Razorpay. Pay an advance or the whole balance.</p>
+      <p className="small muted"><T k="Cards, UPI and net banking, through Razorpay. Pay an advance or the whole balance." /></p>
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
     </form>

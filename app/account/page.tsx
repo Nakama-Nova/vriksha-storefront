@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { Account } from "@/components/Account";
 
@@ -7,7 +8,7 @@ export default function AccountPage() {
   return (
     <section className="section">
       <div className="wrap stack" style={{ gap: 28 }}>
-        <h1>My account</h1>
+        <h1><T k="My account" /></h1>
         <Account />
       </div>
     </section>

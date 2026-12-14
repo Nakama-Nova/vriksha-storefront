@@ -1,8 +1,10 @@
 "use client";
 
+import { T } from "@/components/T";
 import NextImage from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/prefs";
 import { mediaUrl, type Image } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { Photo } from "./Photo";
@@ -13,6 +15,7 @@ import { Photo } from "./Photo";
  * loaded once someone opens the 3D view.
  */
 export function ProductGallery({ images, modelUrl, name }: { images: Image[]; modelUrl: string | null; name: string }) {
+  const tr = useT();
   const [index, setIndex] = useState(0);
   const [show3d, setShow3d] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
@@ -63,8 +66,7 @@ export function ProductGallery({ images, modelUrl, name }: { images: Image[]; mo
           <Photo image={images[index]} name={name} sizes="(max-width: 860px) 100vw, 560px" priority />
           {src && (
             <button type="button" className="zoom-btn" onClick={openZoom} aria-label={`Enlarge photo of ${name}`}>
-              <span aria-hidden="true">⤢</span> Tap to enlarge
-            </button>
+              <span aria-hidden="true">⤢</span>{" "}<T k="Tap to enlarge" /></button>
           )}
         </div>
       )}
@@ -88,15 +90,15 @@ export function ProductGallery({ images, modelUrl, name }: { images: Image[]; mo
             />
           </div>
         )}
-        <button type="button" className="lightbox-close" onClick={() => box.current?.close()} aria-label="Close">
+        <button type="button" className="lightbox-close" onClick={() => box.current?.close()} aria-label={tr("Close")}>
           ✕
         </button>
         {many && (
           <>
-            <button type="button" className="lightbox-nav prev" onClick={() => step(-1)} aria-label="Previous photo">
+            <button type="button" className="lightbox-nav prev" onClick={() => step(-1)} aria-label={tr("Previous photo")}>
               ‹
             </button>
-            <button type="button" className="lightbox-nav next" onClick={() => step(1)} aria-label="Next photo">
+            <button type="button" className="lightbox-nav next" onClick={() => step(1)} aria-label={tr("Next photo")}>
               ›
             </button>
             <p className="lightbox-count" aria-live="polite">
@@ -131,7 +133,7 @@ export function ProductGallery({ images, modelUrl, name }: { images: Image[]; mo
               onClick={() => setShow3d((s) => !s)}
               style={{ alignSelf: "center" }}
             >
-              {show3d ? "Show photos" : "View in 3D"}
+              <T k={show3d ? "Show photos" : "View in 3D"} />
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NewsletterAction } from "@/components/NewsletterAction";
@@ -16,9 +17,8 @@ export default async function UnsubscribePage(props: PageProps<"/newsletter/unsu
           <NewsletterAction kind="unsubscribe" token={value} />
         ) : (
           <div className="card stack">
-            <h1>This link is not complete</h1>
-            <p className="muted">
-              Please use the unsubscribe link at the bottom of any email we sent you. If you need help, write to us from the <Link href="/contact">contact page</Link>.
+            <h1><T k="This link is not complete" /></h1>
+            <p className="muted"><T k="Please use the unsubscribe link at the bottom of any email we sent you. If you need help, write to us from the" />{" "}<Link href="/contact"><T k="contact page" /></Link>.
             </p>
           </div>
         )}

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Terms of sale" };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <LegalPage
+      slot="terms"
       title="Terms of sale"
       intro={`These terms apply when you order from ${SHOP.name} through this website, by phone or on WhatsApp. By placing an order or sending an enquiry you agree to them. They sit alongside our delivery policy, our cancellations and refunds policy and our privacy policy.`}
     >

@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { TrackForm } from "@/components/TrackForm";
 
@@ -18,9 +19,9 @@ export default async function TrackPage(props: PageProps<"/track">) {
     <section className="section">
       <div className="wrap stack" style={{ gap: 28 }}>
         <div className="stack" style={{ gap: 6 }}>
-          <h1>Track your order</h1>
+          <h1><T k="Track your order" /></h1>
           <p className="muted">
-            {number ? "Enter the phone number you ordered with to see where your order is." : "Enter your order number and the phone number you used."}
+            <T k={number ? "Enter the phone number you ordered with to see where your order is." : "Enter your order number and the phone number you used."} />
           </p>
         </div>
         <TrackForm initialNumber={number} />

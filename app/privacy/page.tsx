@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
-import { POLICY, SHOP } from "@/lib/legal";
+import { getSite } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <LegalPage
+      slot="privacy"
       title="Privacy policy"
       intro={`${SHOP.name} (“we”, “us”) takes only the details we need to make and deliver your order, and uses them for nothing else. This page says what we collect, why, who else sees it, how long we keep it, and what you can ask us to do. It follows India’s Digital Personal Data Protection Act, 2023.`}
     >

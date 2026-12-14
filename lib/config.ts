@@ -10,6 +10,6 @@ export const UPI_ID = process.env.NEXT_PUBLIC_UPI_ID ?? "";
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "371889987519-vvbbh58c2luh9om9v3nj2pq7adbkvv41.apps.googleusercontent.com";
 
 /** wa.me link, or null until the shop's WhatsApp number is configured. */
-export function whatsappUrl(text: string): string | null {
-  return WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : null;
+export function whatsappUrl(text: string, number = WHATSAPP): string | null {
+  return number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null;
 }

@@ -53,7 +53,7 @@ export function glance(p: Product, blocks: DescBlock[]): Glance[] {
 }
 
 /** The bullets under "About this piece": the staff's own, or else plain statements of what the record and policy pages already say. */
-export function highlights(p: Product, blocks: DescBlock[]): string[] {
+export function highlights(p: Product, blocks: DescBlock[], reportHours = POLICY.reportWithinHours): string[] {
   if (p.highlights?.length) return p.highlights;
   const out: string[] = [];
   const kind = p.item_type === "sculpture" ? "carving" : "piece";
@@ -65,7 +65,7 @@ export function highlights(p: Product, blocks: DescBlock[]): string[] {
   if (p.made_to_order) out.push(`Made to order for you${p.lead_time_days ? `, in about ${p.lead_time_days} days from your advance` : ""}.`);
   else if (p.in_stock) out.push("In stock: we agree a delivery day with you when we confirm your order.");
   out.push("Want another size, wood or finish? Ask us for a custom version.");
-  out.push(`Delivered by our own team. Tell us within ${POLICY.reportWithinHours} hours if anything is wrong and we put it right.`);
+  out.push(`Delivered by our own team. Tell us within ${reportHours} hours if anything is wrong and we put it right.`);
   return out;
 }
 

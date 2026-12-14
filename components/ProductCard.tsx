@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import Link from "next/link";
 import type { Product } from "@/lib/api";
 import { rupees, sizeSummary } from "@/lib/format";
@@ -21,26 +22,26 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           sizes="(max-width: 740px) 50vw, (max-width: 1000px) 33vw, 280px"
           priority={priority}
         />
-        {ribbon && <span className={`ribbon ribbon-${product.ribbon}`}>{ribbon}</span>}
+        {ribbon && <span className={`ribbon ribbon-${product.ribbon}`}><T k={ribbon} /></span>}
         {product.made_to_order ? (
-          <span className="chip pc-badge">Made to order{product.lead_time_days ? ` · about ${product.lead_time_days} days` : ""}</span>
+          <span className="chip pc-badge"><T k="Made to order" />{product.lead_time_days ? <> · <T k="about {n} days" v={{ n: product.lead_time_days }} /></> : null}</span>
         ) : ready ? (
-          <span className="chip ok pc-badge">Ready to ship</span>
+          <span className="chip ok pc-badge"><T k="Ready to ship" /></span>
         ) : (
-          <span className="chip pc-badge">Out of stock</span>
+          <span className="chip pc-badge"><T k="Out of stock" /></span>
         )}
       </div>
       <h3>{product.name}</h3>
       <p className="small muted">{["Vriksha Studios", facts].filter(Boolean).join(" · ")}</p>
-      {size && <p className="small">Size: {size}</p>}
+      {size && <p className="small"><T k="Size" />: {size}</p>}
       {point && <p className="small muted pc-point">{point}</p>}
       <div className="row between pc-foot">
         <span className="price pc-price">{rupees(product.price)}</span>
         <span className="pc-cta" aria-hidden="true">
-          View piece →
+          <T k="View piece →" />
         </span>
       </div>
-      <p className="small muted">Delivered by our own team</p>
+      <p className="small muted"><T k="Delivered by our own team" /></p>
     </Link>
   );
 }
