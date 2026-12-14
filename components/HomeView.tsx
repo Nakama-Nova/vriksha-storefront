@@ -1,6 +1,7 @@
 import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
+import { Carousel } from "@/components/Carousel";
 import { FeatureBanner } from "@/components/FeatureBanner";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
@@ -65,18 +66,20 @@ export async function HomeView({ texts }: { texts: Texts }) {
           <div className="hero-art">
             <Image
               src={photo("photo.hero_left", "/carvings/balaji.webp")}
-              alt={texts["photo.hero_left"] ? "From our workshop" : "Lord Balaji carved in wood"}
+              alt={texts["photo.hero_left"] ? "From our workshop" : "Lord Venkateswara carved in wood"}
               width={440}
               height={1000}
               priority
             />
             <Image
-              src={photo("photo.hero_right", "/carvings/ganesha-painted.webp")}
-              alt={texts["photo.hero_right"] ? "From our workshop" : "Painted Ganesha wood carving"}
-              width={489}
-              height={1000}
+              src={photo("photo.hero_right", "/gallery/ganesha-painted.webp")}
+              alt={texts["photo.hero_right"] ? "From our workshop" : "Ganesha carving, painted finish preview"}
+              width={1032}
+              height={2110}
+              sizes="260px"
               priority
             />
+            {!texts["photo.hero_right"] && <small className="hero-note">Ganesha: painted finish preview</small>}
           </div>
         </div>
       </section>
@@ -88,6 +91,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
           <TrustPoints />
         </div>
       </section>
+
+      <Carousel />
 
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
