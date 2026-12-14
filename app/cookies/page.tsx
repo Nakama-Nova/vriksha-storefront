@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Cookie policy" };
 export default function CookiesPage() {
   return (
     <LegalPage
+      slot="cookies"
       title="Cookie policy"
       intro="Short version: this website does not set cookies, and it does not track you. It keeps a little information in your own browser so your cart works. This page lists exactly what."
     >

@@ -2,7 +2,8 @@ import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Shop } from "@/components/Shop";
-import { getCatalog } from "@/lib/api";
+import { getCatalog, getTexts } from "@/lib/api";
+import { say } from "@/lib/words";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
 
 export const revalidate = 60;
@@ -16,7 +17,7 @@ export default async function ShopPage() {
   return (
     <section className="section">
       <div className="wrap stack" style={{ gap: 28 }}>
-        <h1><T k="Shop" /></h1>
+        <h1><T k={say(await getTexts(), "shop.title", "Shop")} /></h1>
         {products === null ? (
           <div className="alert info">{CATALOGUE_NOTICE}</div>
         ) : (

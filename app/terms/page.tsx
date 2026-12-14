@@ -9,6 +9,7 @@ export default async function TermsPage() {
   const { shop: SHOP, policy: POLICY } = await getSite();
   return (
     <LegalPage
+      slot="terms"
       title="Terms of sale"
       intro={`These terms apply when you order from ${SHOP.name} through this website, by phone or on WhatsApp. By placing an order or sending an enquiry you agree to them. They sit alongside our delivery policy, our cancellations and refunds policy and our privacy policy.`}
     >

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { questions, say, stepLines } from "@/lib/words";
+import { blocks, questions, say, stepLines } from "@/lib/words";
 
 describe("words the owner changes", () => {
   it("shows the original until something is typed", () => {
     expect(say({}, "home.headline", "Original")).toBe("Original");
     expect(say({ "home.headline": "New" }, "home.headline", "Original")).toBe("New");
+  });
+
+  it("reads groups of lines", () => {
+    expect(blocks("1978\nStart\nWords\n\n\nToday\nUs")).toEqual([["1978", "Start", "Words"], ["Today", "Us"]]);
+    expect(blocks("")).toEqual([]);
   });
 
   it("reads steps and questions", () => {

@@ -6,6 +6,13 @@ export type Texts = Record<string, string>;
 
 export const say = (texts: Texts, key: string, original: string) => texts[key] || original;
 
+/** Groups of lines with an empty line between the groups. */
+export const blocks = (text: string): string[][] =>
+  text
+    .split(/\n\s*\n/)
+    .map((b) => b.trim().split("\n"))
+    .filter((b) => b[0]);
+
 /** "Title: words", one per line. */
 export function stepLines(text: string): [string, string][] {
   return text

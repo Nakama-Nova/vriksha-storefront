@@ -1,7 +1,9 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { getTexts } from "@/lib/api";
 import { getSite } from "@/lib/settings";
+import { say, stepLines } from "@/lib/words";
 
 export const metadata: Metadata = {
   title: "Custom orders",
@@ -9,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["Send your enquiry", "Photos, size and wood. Rough ideas are fine."],
-  ["We quote", "A price and timeline on WhatsApp, usually after a short call."],
-  ["Approve and pay an advance", "Pay the advance by UPI to start work."],
-  ["We craft and deliver", "You get updates as it moves through the workshop."],
-];
+  "Send your enquiry: Photos, size and wood. Rough ideas are fine.",
+  "We quote: A price and timeline on WhatsApp, usually after a short call.",
+  "Approve and pay an advance: Pay the advance by UPI to start work.",
+  "We craft and deliver: You get updates as it moves through the workshop.",
+].join("\n");
 
 /** One short piece of text from the address (?piece=...), or empty. Anything else is ignored. */
 function textFrom(value: string | string[] | undefined, max: number): string {
@@ -24,15 +26,17 @@ function textFrom(value: string | string[] | undefined, max: number): string {
 // form with useSearchParams left this page stuck on "Loading..." when it was built on a first visit.
 export default async function CustomPage(props: PageProps<"/custom">) {
   const q = await props.searchParams;
-  const { shop, whatsapp } = await getSite();
+  const [{ shop, whatsapp }, texts] = await Promise.all([getSite(), getTexts()]);
   const start = { piece: textFrom(q.piece, 150), finish: textFrom(q.finish, 100), wood: textFrom(q.wood, 100), size: textFrom(q.size, 100) };
   return (
     <>
       <section className="section warm" style={{ paddingBottom: 40 }}>
         <div className="wrap stack">
           <span className="eyebrow"><T k="Custom orders" /></span>
-          <h1><T k="Tell us what to build" /></h1>
-          <p className="muted" style={{ maxWidth: "60ch" }}><T k="Share your idea and a few details. We will send a quote on WhatsApp. You pay an advance only after you approve it." /></p>
+          <h1><T k={say(texts, "custom.title", "Tell us what to build")} /></h1>
+          <p className="muted" style={{ maxWidth: "60ch" }}>
+            <T k={say(texts, "custom.intro", "Share your idea and a few details. We will send a quote on WhatsApp. You pay an advance only after you approve it.")} />
+          </p>
         </div>
       </section>
       <section className="section">
@@ -41,7 +45,7 @@ export default async function CustomPage(props: PageProps<"/custom">) {
           <aside className="card warm stack" aria-label="How it works">
             <h2 style={{ fontSize: "1.8rem" }}><T k="How it works" /></h2>
             <ol className="steps">
-              {STEPS.map(([t, d], i) => (
+              {stepLines(say(texts, "custom.steps", STEPS)).map(([t, d], i) => (
                 <li key={t}>
                   <span className="num">{i + 1}</span>
                   <span>
