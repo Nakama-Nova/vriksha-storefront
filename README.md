@@ -1,5 +1,8 @@
 ﻿# Vriksha Studio storefront
 
+> 🔎 **Find anything** across Vriksha Studios: [master search page](https://github.com/Nakama-Nova/nakamadesk-backend/blob/main/docs/SEARCH.md)  
+> Search words for this project: website, online shop, catalogue, cart, journal, blog, newsletter, Next.js
+
 The public website for Vriksha Studio: wood furniture and carvings. Next.js (App Router, TypeScript) talking to the shop's backend, [nakamadesk-backend](https://github.com/Nakama-Nova/nakamadesk-backend), through its `/public/*` API.
 
 ## What it does
