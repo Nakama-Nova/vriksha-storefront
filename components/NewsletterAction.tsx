@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useState } from "react";
 import { ApiError, confirmNewsletter, unsubscribeNewsletter } from "@/lib/api";
@@ -46,15 +47,11 @@ export function NewsletterAction({ kind, token }: { kind: "confirm" | "unsubscri
   if (done) {
     return (
       <div className="card warm stack" role="status">
-        <h2>{kind === "confirm" ? "Thank you" : "Done"}</h2>
-        <p>{t.done}</p>
+        <h2><T k={kind === "confirm" ? "Thank you" : "Done"} /></h2>
+        <p><T k={t.done} /></p>
         <div className="row">
-          <Link href="/journal" className="btn primary">
-            Read the Journal
-          </Link>
-          <Link href="/shop" className="btn outline">
-            Browse the shop
-          </Link>
+          <Link href="/journal" className="btn primary"><T k="Read the Journal" /></Link>
+          <Link href="/shop" className="btn outline"><T k="Browse the shop" /></Link>
         </div>
       </div>
     );
@@ -62,15 +59,15 @@ export function NewsletterAction({ kind, token }: { kind: "confirm" | "unsubscri
 
   return (
     <div className="card stack">
-      <h2>{t.title}</h2>
-      <p className="muted">{t.lead}</p>
+      <h2><T k={t.title} /></h2>
+      <p className="muted"><T k={t.lead} /></p>
       {error && (
         <div className="alert error" role="alert">
-          {error}
+          <T k={error} />
         </div>
       )}
       <button type="button" className="btn primary" style={{ alignSelf: "flex-start" }} onClick={run} disabled={busy}>
-        {busy ? "Please wait…" : t.button}
+        <T k={busy ? "Please wait…" : t.button} />
       </button>
     </div>
   );

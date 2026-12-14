@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { CartView } from "@/components/CartView";
 import { PickedForYou } from "@/components/PickedForYou";
@@ -9,7 +10,7 @@ export default function CartPage() {
     <>
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
-          <h1>Your cart</h1>
+          <h1><T k="Your cart" /></h1>
           <CartView />
         </div>
       </section>

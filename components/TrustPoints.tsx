@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import { getSite } from "@/lib/settings";
 
 // Reasons to feel safe buying here. The owner can reword them in the staff app; these are the usual words.
@@ -28,7 +29,7 @@ const POINTS = [
 /** `bar` is a row for the home page; `list` is a compact stack; `icons` is titles only, side by side under the price. */
 export async function TrustPoints({ variant = "bar", only }: { variant?: "bar" | "list" | "icons"; only?: number[] }) {
   const { policy, trustPoints } = await getSite();
-  const points = POINTS.map((p, i) => ({ ...p, text: p.text || `Tell us within ${policy.reportWithinHours} hours of delivery if anything is wrong, and we will fix it.`, ...trustPoints?.[i] }));
+  const points = POINTS.map((p, i) => ({ ...p, text: p.text || "Tell us within {hours} hours of delivery if anything is wrong, and we will fix it.", ...trustPoints?.[i] }));
   const shown = only ? points.filter((_, i) => only.includes(i)) : points;
   return (
     <ul className={`trust trust-${variant}`}>
@@ -38,8 +39,8 @@ export async function TrustPoints({ variant = "bar", only }: { variant?: "bar" |
             <path d={p.icon} />
           </svg>
           <span>
-            <strong>{p.title}</strong>
-            {variant !== "icons" && <span className="muted small">{p.text}</span>}
+            <strong><T k={p.title} /></strong>
+            {variant !== "icons" && <span className="muted small"><T k={p.text} v={{ hours: policy.reportWithinHours }} /></span>}
           </span>
         </li>
       ))}

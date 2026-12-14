@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -60,11 +61,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
   ];
   const measures = sizeRows(p.dimensions_mm).map((r) => [r.label, r.value] as [string, string]);
   const care = p.care_instructions?.split("\n").map((l) => l.trim()).filter(Boolean);
-  const availability = p.made_to_order
-    ? `Made to order${p.lead_time_days ? `, about ${p.lead_time_days} days` : ""}`
-    : p.in_stock
-      ? "In stock, ready to ship"
-      : "Out of stock";
+  const availability = p.made_to_order ? "Made to order" : p.in_stock ? "In stock, ready to ship" : "Out of stock";
   const ask = whatsappUrl(`Hello, I would like to know more about "${p.name}" (${SITE_URL}/shop/${p.slug}).`, whatsapp);
 
   // Structured data so Google can show price and availability
@@ -102,7 +99,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, crumbs]).replace(/</g, "\\u003c") }} />
       <div className="wrap stack" style={{ gap: 24 }}>
         <p className="small muted">
-          <Link href="/">Home</Link> / <Link href="/shop">Shop</Link>
+          <Link href="/"><T k="Home" /></Link> / <Link href="/shop"><T k="Shop" /></Link>
           {p.category && (
             <>
               {" "}
@@ -119,18 +116,18 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
           <div className="pd-head stack" style={{ gap: 10 }}>
             <h1>{p.name}</h1>
             <p className="small">
-              <Link href="/about">By Vriksha Studios: our workshop and family craft</Link>
+              <Link href="/about"><T k="By Vriksha Studios: our workshop and family craft" /></Link>
             </p>
             {(ribbonText(p.ribbon) || p.made_to_order || ready) && (
               <div className="row" style={{ gap: 8 }}>
-                {ribbonText(p.ribbon) && <span className={`ribbon-chip ribbon-${p.ribbon}`}>{ribbonText(p.ribbon)}</span>}
-                {p.made_to_order && <span className="chip">Made to order</span>}
-                {ready && <span className="chip ok">Ready to ship</span>}
+                {ribbonText(p.ribbon) && <span className={`ribbon-chip ribbon-${p.ribbon}`}><T k={ribbonText(p.ribbon)!} /></span>}
+                {p.made_to_order && <span className="chip"><T k="Made to order" /></span>}
+                {ready && <span className="chip ok"><T k="Ready to ship" /></span>}
               </div>
             )}
             <hr className="pd-rule" />
             <p className="price-big">{rupees(p.price)}</p>
-            <p className="small muted">Any delivery charge is told to you before you pay.</p>
+            <p className="small muted"><T k="Any delivery charge is told to you before you pay." /></p>
           </div>
 
           <div className="pd-body stack" style={{ gap: 18 }}>
@@ -138,44 +135,44 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
             <dl className="overview">
               {overview(p, desc.blocks).map((x) => (
                 <div key={x.label}>
-                  <dt>{x.label}</dt>
-                  <dd>{x.value}</dd>
+                  <dt><T k={x.label} /></dt>
+                  <dd><T k={x.value} /></dd>
                 </div>
               ))}
             </dl>
             <section className="stack pd-about" aria-labelledby="about" style={{ gap: 10 }}>
-              <h2 id="about">About this piece</h2>
+              <h2 id="about"><T k="About this piece" /></h2>
               <ul>
                 {highlights(p, desc.blocks, policy.reportWithinHours).map((h) => (
-                  <li key={h}>{h}</li>
+                  <li key={h}><T k={h} /></li>
                 ))}
               </ul>
               <a className="small" href="#information">
-                See all product information
+                <T k="See all product information" />
               </a>
             </section>
           </div>
 
           <div className="pd-buy card stack" style={{ gap: 14 }}>
             <p className="price-big">{rupees(p.price)}</p>
-            <p className={`pd-stock${p.made_to_order || p.in_stock ? "" : " out"}`}>{availability}</p>
+            <p className={`pd-stock${p.made_to_order || p.in_stock ? "" : " out"}`}><T k={availability} />{p.made_to_order && p.lead_time_days ? <>, <T k="about {n} days" v={{ n: p.lead_time_days }} /></> : null}</p>
             <DeliveryCheck />
             <AddToCart product={p} />
             <dl className="pd-sold small">
-              <dt>Made by</dt>
+              <dt><T k="Made by" /></dt>
               <dd>Vriksha Studios</dd>
-              <dt>Delivery</dt>
-              <dd>Our own team</dd>
-              <dt>Payment</dt>
-              <dd>After we call to confirm</dd>
+              <dt><T k="Delivery" /></dt>
+              <dd><T k="Our own team" /></dd>
+              <dt><T k="Payment" /></dt>
+              <dd><T k="After we call to confirm" /></dd>
             </dl>
             {ask ? (
               <a className="btn outline" href={ask} target="_blank" rel="noopener noreferrer">
-                Ask on WhatsApp
+                <T k="Ask on WhatsApp" />
               </a>
             ) : (
               <Link className="btn outline" href="/custom">
-                Ask us a question
+                <T k="Ask us a question" />
               </Link>
             )}
           </div>
@@ -183,84 +180,79 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
         {(desc.intro || desc.blocks.length > 0) && (
           <section className="stack pd-section" aria-labelledby="description" style={{ gap: 12 }}>
-            <h2 id="description">Product description</h2>
+            <h2 id="description"><T k="Product description" /></h2>
             {desc.intro && <p className="lead-text">{desc.intro}</p>}
             <ProductDescription blocks={desc.blocks} hide={p.dimensions_mm ? /^dimensions/i : undefined} />
           </section>
         )}
 
         <section className="stack pd-section" aria-labelledby="information" style={{ gap: 12 }}>
-          <h2 id="information">Product information</h2>
+          <h2 id="information"><T k="Product information" /></h2>
           <div className="info-grid">
             <details className="info" open>
-              <summary>Item details</summary>
+              <summary><T k="Item details" /></summary>
               <SpecList rows={details} />
             </details>
             {measures.length > 0 && (
               <details className="info" open>
-                <summary>Measurements</summary>
+                <summary><T k="Measurements" /></summary>
                 <SpecList rows={measures} />
               </details>
             )}
             <details className="info" open>
-              <summary>Materials and care</summary>
+              <summary><T k="Materials and care" /></summary>
               <ul className="tick">
                 {(care?.length ? care : CARE[sculpture ? "sculpture" : "furniture"]).map((t) => (
-                  <li key={t}>{t}</li>
+                  <li key={t}><T k={t} /></li>
                 ))}
               </ul>
-              <p className="small muted">Wood is a natural material, so grain and colour differ from piece to piece.</p>
+              <p className="small muted"><T k="Wood is a natural material, so grain and colour differ from piece to piece." /></p>
             </details>
             <details className="info" open>
-              <summary>{p.warranty ? "Warranty and returns" : "Returns"}</summary>
+              <summary><T k={p.warranty ? "Warranty and returns" : "Returns"} /></summary>
               {p.warranty && <p>{p.warranty}</p>}
-              <p>
-                Tell us within {policy.reportWithinHours} hours of delivery, with photos, if anything is wrong and we will repair it, replace it or refund it. See{" "}
-                <Link href="/refunds">cancellations and refunds</Link>.
+              <p><T k="Tell us within" />{" "}{policy.reportWithinHours}{" "}<T k="hours of delivery, with photos, if anything is wrong and we will repair it, replace it or refund it. See" />{" "}
+                <Link href="/refunds"><T k="cancellations and refunds" /></Link>.
               </p>
             </details>
           </div>
         </section>
 
         <section className="card warm stack pd-maker" aria-labelledby="maker" style={{ gap: 12 }}>
-          <h2 id="maker">From our workshop</h2>
+          <h2 id="maker"><T k="From our workshop" /></h2>
+          <p><T k="Our family’s woodworking began in 1978, when Moorpa Subramanyam (Achari) set up the workshop’s carving tradition. Today Vriksha Studios carries it on across three generations of craft: temple replicas, wood carvings, furniture and custom woodwork." /></p>
           <p>
-            Our family&rsquo;s woodworking began in 1978, when Moorpa Subramanyam (Achari) set up the workshop&rsquo;s carving tradition. Today Vriksha Studios carries it on across three generations of craft: temple replicas, wood
-            carvings, furniture and custom woodwork.
-          </p>
-          <p>
-            <Link href="/about">Read our story</Link>
+            <Link href="/about"><T k="Read our story" /></Link>
           </p>
         </section>
 
         <Customise piece={p.name} finishes={finishOptions(desc.blocks)} size={sizeLine} wood={p.wood_type} />
 
         <section className="stack" aria-labelledby="buying" style={{ gap: 14 }}>
-          <h2 id="buying">Delivery, payment and returns</h2>
+          <h2 id="buying"><T k="Delivery, payment and returns" /></h2>
           <ol className="how">
             <li>
               <span className="num">1</span>
-              <strong>Place your order</strong>
-              <span className="muted small">Nothing is charged online.</span>
+              <strong><T k="Place your order" /></strong>
+              <span className="muted small"><T k="Nothing is charged online." /></span>
             </li>
             <li>
               <span className="num">2</span>
-              <strong>We call or WhatsApp you</strong>
-              <span className="muted small">To confirm the price{p.made_to_order ? ", the making time" : ""} and the delivery day.</span>
+              <strong><T k="We call or WhatsApp you" /></strong>
+              <span className="muted small"><T k="To confirm the price" /><T k={p.made_to_order ? ", the making time" : ""} />{" "}<T k="and the delivery day." /></span>
             </li>
             <li>
               <span className="num">3</span>
-              <strong>You pay by UPI</strong>
-              <span className="muted small">{ready ? "In advance, or cash or UPI on delivery." : "An advance to begin the work."}</span>
+              <strong><T k="You pay by UPI" /></strong>
+              <span className="muted small"><T k={ready ? "In advance, or cash or UPI on delivery." : "An advance to begin the work."} /></span>
             </li>
             <li>
               <span className="num">4</span>
-              <strong>We deliver and set it up</strong>
-              <span className="muted small">With our own team. Tell us within {policy.reportWithinHours} hours if anything is wrong and we put it right.</span>
+              <strong><T k="We deliver and set it up" /></strong>
+              <span className="muted small"><T k="With our own team. Tell us within {hours} hours if anything is wrong and we put it right." v={{ hours: policy.reportWithinHours }} /></span>
             </li>
           </ol>
-          <p className="small muted">
-            Details: <Link href="/delivery">delivery policy</Link>, <Link href="/refunds">cancellations and refunds</Link>, <Link href="/terms">terms of sale</Link>.
+          <p className="small muted"><T k="Details:" />{" "}<Link href="/delivery"><T k="delivery policy" /></Link>, <Link href="/refunds"><T k="cancellations and refunds" /></Link>, <Link href="/terms"><T k="terms of sale" /></Link>.
           </p>
         </section>
 
@@ -270,7 +262,7 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
 
         {related.length > 0 && (
           <div className="related stack" style={{ gap: 20, marginTop: 24 }}>
-            <h2>You may also like</h2>
+            <h2><T k="You may also like" /></h2>
             <div className="grid-products">
               {related.map((r) => (
                 <ProductCard key={r.slug} product={r} />
@@ -288,8 +280,8 @@ function SpecList({ rows }: { rows: [string, string][] }) {
     <dl className="specs" style={{ margin: 0 }}>
       {rows.map(([k, v]) => (
         <div key={k}>
-          <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dt><T k={k} /></dt>
+          <dd><T k={v} /></dd>
         </div>
       ))}
     </dl>

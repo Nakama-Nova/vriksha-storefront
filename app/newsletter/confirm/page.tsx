@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NewsletterAction } from "@/components/NewsletterAction";
@@ -16,11 +17,9 @@ export default async function ConfirmPage(props: PageProps<"/newsletter/confirm"
           <NewsletterAction kind="confirm" token={value} />
         ) : (
           <div className="card stack">
-            <h1>This link is not complete</h1>
-            <p className="muted">Please use the link in the email we sent you, or sign up again from the bottom of any page.</p>
-            <Link href="/" className="btn primary" style={{ alignSelf: "flex-start" }}>
-              Go home
-            </Link>
+            <h1><T k="This link is not complete" /></h1>
+            <p className="muted"><T k="Please use the link in the email we sent you, or sign up again from the bottom of any page." /></p>
+            <Link href="/" className="btn primary" style={{ alignSelf: "flex-start" }}><T k="Go home" /></Link>
           </div>
         )}
       </div>

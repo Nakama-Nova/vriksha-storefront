@@ -5,6 +5,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PageBanner } from "@/components/PageBanner";
 import { PageViews } from "@/components/PageViews";
+import { Preferences } from "@/components/Preferences";
+import { T } from "@/components/T";
 import { SideArt } from "@/components/SideArt";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { SITE_URL } from "@/lib/config";
@@ -39,16 +41,21 @@ const orgLd = {
   areaServed: "IN",
 };
 
+// Applies the saved language and text size before the page is first drawn
+const BOOT = `try{var d=document.documentElement,l=localStorage.getItem("vriksha-lang"),s=localStorage.getItem("vriksha-text");if(/^(te|ta|kn|hi)$/.test(l))d.lang=l;if(/^(large|xlarge)$/.test(s))d.dataset.text=s}catch(e){}`;
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { shop } = await getSite();
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
+    <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <a className="skip" href="#main">
-          Skip to content
+          <T k="Skip to content" />
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...orgLd, ...(shop.phone ? { telephone: shop.phone } : {}) }).replace(/</g, "\\u003c") }} />
         <PageViews />
+        <Preferences />
         <AnnouncementBar />
         <Header />
         <PageBanner />

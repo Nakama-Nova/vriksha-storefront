@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import { useEffect, useState } from "react";
 import { getRecommended, type Product } from "@/lib/api";
 import { seenPieces } from "@/lib/seen";
@@ -19,7 +20,7 @@ export function PickedForYou() {
   return (
     <section className="section" style={{ paddingTop: 0 }} aria-labelledby="picked">
       <div className="wrap related stack" style={{ gap: 20 }}>
-        <h2 id="picked">Picked for you</h2>
+        <h2 id="picked"><T k="Picked for you" /></h2>
         <div className="grid-products">
           {pieces.map((p) => (
             <ProductCard key={p.slug} product={p} />
