@@ -36,7 +36,14 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
   const [lost, setLost] = useState(0); // pictures that did not upload
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoNote, setPhotoNote] = useState("");
-  const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
+  const previews = useMemo(
+    () =>
+      photos.map((f) => {
+        const url = URL.createObjectURL(f);
+        return url.startsWith("blob:") ? url : "";
+      }),
+    [photos],
+  );
   const { piece, finish } = start;
   const startWhat = piece ? `${piece} (custom version)` : "";
   const startNote = [finish && `Finish: ${finish}.`, piece && "Tell us what you would like changed."].filter(Boolean).join(" ");
@@ -53,11 +60,12 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
   }, [token]);
 
   useEffect(() => {
-    return () => previews.forEach((u) => URL.revokeObjectURL(u));
+    return () => previews.forEach((u) => u && URL.revokeObjectURL(u));
   }, [previews]);
 
   function onPickPhotos(e: ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(e.target.files ?? []).filter((f) => f.size > 0);
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const picked = Array.from(e.target.files ?? []).filter((f) => f.size > 0 && allowed.has(f.type));
     if (!picked.length) return;
     const combined = [...photos, ...picked];
     if (combined.length > MAX_PHOTOS) {
@@ -185,22 +193,25 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
         </p>
         {photos.length > 0 && (
           <div className="photo-previews">
-            {photos.map((file, i) => (
-              <div className="photo-preview" key={`${file.name}-${i}`}>
-                {previews[i] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={previews[i]} alt={file.name} />
-                )}
-                <button
-                  type="button"
-                  className="photo-preview-remove"
-                  onClick={() => removePhoto(i)}
-                  aria-label={`${tr("Remove")} ${file.name}`}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
+            {photos.map((_, i) => {
+              const src = previews[i];
+              return (
+                <div className="photo-preview" key={i}>
+                  {src && src.startsWith("blob:") && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={src} alt={`Selected photo ${i + 1}`} />
+                  )}
+                  <button
+                    type="button"
+                    className="photo-preview-remove"
+                    onClick={() => removePhoto(i)}
+                    aria-label={`${tr("Remove")} ${i + 1}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
