@@ -4,11 +4,19 @@ import { T } from "@/components/T";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useT } from "@/lib/prefs";
-import { ApiError, trackOrder, type PublicOrder } from "@/lib/api";
+import { ApiError, progressPhotoUrl, trackOrder, type PublicOrder } from "@/lib/api";
 import { dateText, rupees } from "@/lib/format";
 import { check, rules } from "@/lib/formErrors";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
 import { PayOnline } from "./PayOnline";
+
+const STAGE_LABELS: Record<string, string> = {
+  timber_selected: "Timber selected",
+  rough_carving: "Rough carving",
+  hand_finishing: "Hand finishing",
+  polishing: "Polishing",
+  ready: "Ready",
+};
 
 // Order lifecycle (backend): draft -> confirmed -> in_production -> ready -> delivered
 const STEPS = [
@@ -127,6 +135,33 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
             {order.order_type === "custom" && <span className="chip"><T k="Custom piece" /></span>}
           </div>
           <Progress status={order.status} />
+          {order.progress_photos && order.progress_photos.length > 0 && (
+            <div className="stack" style={{ gap: 12, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+              <h3 style={{ fontSize: "1.15rem", margin: 0 }}><T k="Workshop progress" /></h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 14 }}>
+                {order.progress_photos.map((p) => {
+                  const stageLabel = STAGE_LABELS[p.stage] ?? p.stage;
+                  return (
+                    <figure key={p.id} className="stack" style={{ gap: 6, margin: 0 }}>
+                      <img
+                        src={progressPhotoUrl(p.url, phone)}
+                        alt={p.note || stageLabel}
+                        loading="lazy"
+                        style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: "var(--radius)", border: "1px solid var(--line)" }}
+                      />
+                      <figcaption className="stack" style={{ gap: 2 }}>
+                        <div className="row between" style={{ gap: 6, alignItems: "center" }}>
+                          <span className="chip" style={{ fontSize: "0.75rem" }}><T k={stageLabel} /></span>
+                          <span className="small muted">{dateText(p.taken_at)}</span>
+                        </div>
+                        {p.note && <p className="small" style={{ margin: 0 }}>{p.note}</p>}
+                      </figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="stack" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
             {order.items.map((l, i) => (
               <div className="sum-row" key={i}>

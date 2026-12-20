@@ -33,6 +33,8 @@ export type Product = {
 
 export type OrderLine = { name: string; quantity: number; unit_price: string };
 
+export type ProgressPhoto = { id: string; stage: string; note: string | null; taken_at: string; url: string };
+
 export type PublicOrder = {
   order_number: string;
   status: string;
@@ -45,7 +47,11 @@ export type PublicOrder = {
   upi_link: string | null; // opens a UPI app; only once staff confirmed and money is due
   items: OrderLine[];
   online_payment?: boolean; // the order can be paid right here, through Razorpay
+  progress_photos?: ProgressPhoto[];
 };
+
+export const progressPhotoUrl = (path: string, phone: string) =>
+  `${API_URL}${path}?phone=${encodeURIComponent(phone)}`;
 
 /** What Razorpay's payment window needs. Nothing secret. */
 export type PayStarted = { key_id: string; gateway_order_id: string; amount_paise: number; order_number: string };
