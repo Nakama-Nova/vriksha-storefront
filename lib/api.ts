@@ -272,7 +272,7 @@ export type EnquiryInput = {
 };
 export const sendEnquiry = (input: EnquiryInput) => request<PublicOrder>("/public/enquiry", JSON_POST(input));
 
-export const MAX_PHOTOS = 3;
+export const MAX_PHOTOS = 5;
 
 /** Attach pictures to a request, one at a time. Returns how many did not go through. */
 export async function sendEnquiryPhotos(orderNumber: string, phone: string, photos: File[]): Promise<number> {
