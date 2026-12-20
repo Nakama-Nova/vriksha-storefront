@@ -45,6 +45,9 @@ export async function Footer() {
                 <Link href="/track"><T k="Track your order" /></Link>
               </li>
               <li>
+                <Link href="/downloads"><T k="App downloads" /></Link>
+              </li>
+              <li>
                 <Link href="/cart"><T k="Cart" /></Link>
               </li>
               <li>

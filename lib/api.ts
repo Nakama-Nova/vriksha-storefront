@@ -391,3 +391,27 @@ export async function getTexts(preview?: string): Promise<Record<string, string>
     return {};
   }
 }
+
+export type PublicDownload = {
+  version: string;
+  notes: string;
+  file_name: string;
+  size: number;
+  sha256: string;
+  download_url: string;
+};
+
+export type PublicDownloads = {
+  desktop: PublicDownload | null;
+  mobile: PublicDownload | null;
+};
+
+export async function getDownloads(): Promise<PublicDownloads> {
+  try {
+    return await request<PublicDownloads>("/public/downloads", REVALIDATE);
+  } catch {
+    return { desktop: null, mobile: null };
+  }
+}
+
+export const downloadAppUrl = (path: string) => `${API_URL}${path}`;
