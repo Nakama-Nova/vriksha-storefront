@@ -149,6 +149,7 @@ function MyAccount() {
   const [phoneCode, setPhoneCode] = useState("");
   const [phoneBusy, setPhoneBusy] = useState(false);
   const [phoneMsg, setPhoneMsg] = useState("");
+  const [linkingOrders, setLinkingOrders] = useState(false);
 
   const load = useCallback(() => {
     Promise.all([getAccount(), getMyOrders(), listAddresses().catch(() => [] as Address[])]).then(
@@ -280,17 +281,17 @@ function MyAccount() {
             <button
               type="button"
               className="btn outline"
-              disabled={busy}
+              disabled={linkingOrders}
               onClick={async () => {
                 setError("");
-                setBusy(true);
+                setLinkingOrders(true);
                 try {
                   await linkGuestOrders();
                   setOrders(await getMyOrders());
                 } catch (err) {
                   setError(err instanceof ApiError ? err.message : "Could not link phone orders.");
                 } finally {
-                  setBusy(false);
+                  setLinkingOrders(false);
                 }
               }}
             >
