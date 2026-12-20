@@ -95,7 +95,7 @@ export function ThanksView() {
       </div>
 
       <div className="row" style={{ justifyContent: "center" }}>
-        <Link href="/track" className="btn primary"><T k="Track this order" /></Link>
+        <Link href={order ? `/track?order=${encodeURIComponent(order.order_number)}` : "/track"} className="btn primary"><T k="Track this order" /></Link>
         <Link href="/shop" className="btn outline"><T k="Continue shopping" /></Link>
       </div>
     </div>

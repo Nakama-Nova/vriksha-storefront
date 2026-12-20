@@ -2,9 +2,10 @@
 
 import { T } from "@/components/T";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { useT } from "@/lib/prefs";
 import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type PublicOrder } from "@/lib/api";
+import { accountToken, getAccount, sendAccountEnquiry, watchAccount } from "@/lib/account";
 import { whatsappUrl } from "@/lib/config";
 import { trackEvent } from "@/lib/track";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
@@ -28,12 +29,50 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
   const [error, setError] = useState("");
   const { errors, setErrors, onInput, show } = useFieldErrors(ORDER);
   const hydrated = useHydrated();
+  const token = useSyncExternalStore(watchAccount, accountToken, () => null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [done, setDone] = useState<PublicOrder | null>(null);
   const [lost, setLost] = useState(0); // pictures that did not upload
+  const [photos, setPhotos] = useState<File[]>([]);
   const [photoNote, setPhotoNote] = useState("");
+  const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
   const { piece, finish } = start;
   const startWhat = piece ? `${piece} (custom version)` : "";
   const startNote = [finish && `Finish: ${finish}.`, piece && "Tell us what you would like changed."].filter(Boolean).join(" ");
+
+  useEffect(() => {
+    if (!token) return;
+    getAccount().then(
+      (me) => {
+        if (me.name) setName((prev) => prev || me.name || "");
+        if (me.phone) setPhone((prev) => prev || me.phone || "");
+      },
+      () => {},
+    );
+  }, [token]);
+
+  useEffect(() => {
+    return () => previews.forEach((u) => URL.revokeObjectURL(u));
+  }, [previews]);
+
+  function onPickPhotos(e: ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []).filter((f) => f.size > 0);
+    if (!picked.length) return;
+    const combined = [...photos, ...picked];
+    if (combined.length > MAX_PHOTOS) {
+      setPhotoNote(`Only the first ${MAX_PHOTOS} pictures will be sent.`);
+    } else {
+      setPhotoNote("");
+    }
+    setPhotos(combined.slice(0, MAX_PHOTOS));
+    e.target.value = "";
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
+    setPhotoNote("");
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,19 +82,19 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
     if (Object.keys(found).length) return show(found);
     setErrors({});
     const text = (k: string) => String(f.get(k) ?? "").trim();
+    const payload = {
+      name: text("name"),
+      phone: text("phone"),
+      what: text("what"),
+      description: text("description"),
+      wood: text("wood") || undefined,
+      size: text("size") || undefined,
+      budget: text("budget") || undefined,
+    };
     setBusy(true);
     try {
-      const sent = await sendEnquiry({
-        name: text("name"),
-        phone: text("phone"),
-        what: text("what"),
-        description: text("description"),
-        wood: text("wood") || undefined,
-        size: text("size") || undefined,
-        budget: text("budget") || undefined,
-      });
+      const sent = accountToken() ? await sendAccountEnquiry(payload) : await sendEnquiry(payload);
       // the request is in; a picture that fails must not look like the whole thing failed
-      const photos = f.getAll("photos").filter((p): p is File => p instanceof File && p.size > 0);
       setLost(await sendEnquiryPhotos(sent.order_number, text("phone"), photos));
       setDone(sent);
       trackEvent("enquiry_sent");
@@ -80,7 +119,7 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
             {lost === 1 ? "One picture" : `${lost} pictures`}{" "}<T k="did not upload. Please send" />{" "}<T k={lost === 1 ? "it" : "them"} />{" "}<T k="on WhatsApp and quote your reference." /></p>
         )}
         <div className="row">
-          <Link href="/track" className="btn primary"><T k="Track this enquiry" /></Link>
+          <Link href={`/track?order=${encodeURIComponent(done.order_number)}`} className="btn primary"><T k="Track this enquiry" /></Link>
           {wa && (
             <a href={wa} className="btn outline" target="_blank" rel="noopener noreferrer"><T k="Message us on WhatsApp" /></a>
           )}
@@ -95,12 +134,12 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
       <div className="grid2">
         <div className="field">
           <label htmlFor="name"><T k="Your name" /></label>
-          <input id="name" name="name" className="input" required minLength={2} maxLength={100} autoComplete="name" {...fieldA11y("name", errors)} />
+          <input id="name" name="name" className="input" required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} {...fieldA11y("name", errors)} />
           <FieldError name="name" errors={errors} />
         </div>
         <div className="field">
           <label htmlFor="phone"><T k="WhatsApp number" /></label>
-          <input id="phone" name="phone" className="input" type="tel" inputMode="tel" required autoComplete="tel" placeholder="98765 43210" {...fieldA11y("phone", errors)} />
+          <input id="phone" name="phone" className="input" type="tel" inputMode="tel" required autoComplete="tel" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} {...fieldA11y("phone", errors)} />
           <FieldError name="phone" errors={errors} />
         </div>
       </div>
@@ -137,12 +176,33 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
+          disabled={photos.length >= MAX_PHOTOS}
           aria-describedby="photos-note"
-          onChange={(e) => setPhotoNote((e.target.files?.length ?? 0) > MAX_PHOTOS ? `Only the first ${MAX_PHOTOS} will be sent.` : "")}
+          onChange={onPickPhotos}
         />
         <p id="photos-note" className="small muted">
-          <T k={photoNote || "JPG, PNG or WebP, up to 10 MB each."} />
+          <T k={photoNote || "JPG, PNG or WebP, up to 10 MB each."} />{photos.length > 0 ? ` (${photos.length}/${MAX_PHOTOS})` : ""}
         </p>
+        {photos.length > 0 && (
+          <div className="photo-previews">
+            {photos.map((file, i) => (
+              <div className="photo-preview" key={`${file.name}-${i}`}>
+                {previews[i] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previews[i]} alt={file.name} />
+                )}
+                <button
+                  type="button"
+                  className="photo-preview-remove"
+                  onClick={() => removePhoto(i)}
+                  aria-label={`${tr("Remove")} ${file.name}`}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <p className="small muted"><T k="We use your details only to reply to you; see our" />{" "}<Link href="/privacy"><T k="privacy policy" /></Link>.
       </p>
