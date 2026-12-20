@@ -117,7 +117,8 @@ function messageFrom(body: unknown, status: number): string {
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, init);
+    const signal = init?.signal ?? (typeof window === "undefined" ? AbortSignal.timeout(5000) : undefined);
+    res = await fetch(`${API_URL}${path}`, signal ? { ...init, signal } : init);
   } catch {
     throw new ApiError(isOvernight() ? OVERNIGHT_NOTICE : "Cannot reach the shop server. Please try again shortly.", 0);
   }
