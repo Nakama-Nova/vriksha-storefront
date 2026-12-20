@@ -13,6 +13,7 @@ import {
   getAccount,
   getMyOrders,
   getMyPicks,
+  linkGuestOrders,
   listAddresses,
   logoutAll,
   requestCode,
@@ -148,6 +149,7 @@ function MyAccount() {
   const [phoneCode, setPhoneCode] = useState("");
   const [phoneBusy, setPhoneBusy] = useState(false);
   const [phoneMsg, setPhoneMsg] = useState("");
+  const [linkingOrders, setLinkingOrders] = useState(false);
 
   const load = useCallback(() => {
     Promise.all([getAccount(), getMyOrders(), listAddresses().catch(() => [] as Address[])]).then(
@@ -273,7 +275,30 @@ function MyAccount() {
       )}
 
       <div className="stack" style={{ gap: 14 }}>
-        <h2><T k="My orders" /></h2>
+        <div className="row between">
+          <h2><T k="My orders" /></h2>
+          {me.phone_verified_at && (
+            <button
+              type="button"
+              className="btn outline"
+              disabled={linkingOrders}
+              onClick={async () => {
+                setError("");
+                setLinkingOrders(true);
+                try {
+                  await linkGuestOrders();
+                  setOrders(await getMyOrders());
+                } catch (err) {
+                  setError(err instanceof ApiError ? err.message : "Could not link phone orders.");
+                } finally {
+                  setLinkingOrders(false);
+                }
+              }}
+            >
+              <T k="Link phone orders" />
+            </button>
+          )}
+        </div>
         {orders.length === 0 && (
           <p className="muted"><T k="No orders yet. Orders you place with this email show up here." />{" "}<Link href="/shop"><T k="Browse the collection" /></Link>.
           </p>

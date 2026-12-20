@@ -145,6 +145,7 @@ export const placeAccountOrder = (input: AccountCheckoutInput) => signedIn<Publi
 export const sendAccountEnquiry = (input: AccountEnquiryInput) => signedIn<PublicOrder>("/account/enquiry", "POST", input);
 
 export const getMyOrders = () => signedIn<PublicOrder[]>("/account/orders?limit=50");
+export const linkGuestOrders = () => signedIn<{ linked: number }>("/account/link-guest-orders", "POST", {});
 export const getMyPicks = (seen: string[]) => signedIn<Product[]>(`/account/recommendations?limit=4&seen=${encodeURIComponent(seen.join(","))}`);
 
 export async function logoutAll() {
