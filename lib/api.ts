@@ -33,7 +33,13 @@ export type Product = {
 
 export type OrderLine = { name: string; quantity: number; unit_price: string };
 
-export type ProgressPhoto = { id: string; stage: string; note: string | null; taken_at: string; url: string };
+export type ProgressPhoto = {
+  id: string;
+  stage: string;
+  note: string | null;
+  taken_at: string;
+  url: string;
+};
 
 export type PublicOrder = {
   order_number: string;
@@ -47,11 +53,8 @@ export type PublicOrder = {
   upi_link: string | null; // opens a UPI app; only once staff confirmed and money is due
   items: OrderLine[];
   online_payment?: boolean; // the order can be paid right here, through Razorpay
-  progress_photos?: ProgressPhoto[];
+  progress_photos?: ProgressPhoto[]; // workshop progress photos
 };
-
-export const progressPhotoUrl = (path: string, phone: string) =>
-  `${API_URL}${path}?phone=${encodeURIComponent(phone)}`;
 
 /** What Razorpay's payment window needs. Nothing secret. */
 export type PayStarted = { key_id: string; gateway_order_id: string; amount_paise: number; order_number: string };
@@ -293,6 +296,10 @@ export async function sendEnquiryPhotos(orderNumber: string, phone: string, phot
 /** The phone goes in the query string only to the API (never into this site's URLs). */
 export const trackOrder = (orderNumber: string, phone: string) =>
   request<PublicOrder>(`/public/orders/${encodeURIComponent(orderNumber.trim())}?phone=${encodeURIComponent(phone)}`, NO_STORE);
+
+/** Authenticated URL for a workshop progress photo (requires matching phone query param). */
+export const progressPhotoUrl = (photoUrl: string, phone: string) =>
+  `${mediaUrl(photoUrl)}?phone=${encodeURIComponent(phone)}`;
 
 // ---- paying online (Razorpay) ----
 const orderPath = (orderNumber: string) => `/public/orders/${encodeURIComponent(orderNumber)}`;

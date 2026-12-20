@@ -2,21 +2,13 @@
 
 import { T } from "@/components/T";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useT } from "@/lib/prefs";
-import { ApiError, progressPhotoUrl, trackOrder, type PublicOrder } from "@/lib/api";
+import { ApiError, progressPhotoUrl, trackOrder, type ProgressPhoto, type PublicOrder } from "@/lib/api";
 import { dateText, rupees } from "@/lib/format";
 import { check, rules } from "@/lib/formErrors";
 import { ErrorSummary, FieldError, fieldA11y, useFieldErrors, useHydrated } from "./FormErrors";
 import { PayOnline } from "./PayOnline";
-
-const STAGE_LABELS: Record<string, string> = {
-  timber_selected: "Timber selected",
-  rough_carving: "Rough carving",
-  hand_finishing: "Hand finishing",
-  polishing: "Polishing",
-  ready: "Ready",
-};
 
 // Order lifecycle (backend): draft -> confirmed -> in_production -> ready -> delivered
 const STEPS = [
@@ -26,6 +18,20 @@ const STEPS = [
   ["ready", "Ready"],
   ["delivered", "Delivered"],
 ] as const;
+
+const STAGE_LABELS: Record<string, string> = {
+  timber_selected: "Timber selected",
+  rough_carving: "Rough carving",
+  hand_finishing: "Hand finishing",
+  polishing: "Polishing",
+  ready: "Ready",
+};
+
+function stageLabel(stage: string): string {
+  if (STAGE_LABELS[stage]) return STAGE_LABELS[stage];
+  const clean = stage.replace(/_/g, " ").trim();
+  return clean ? clean[0].toUpperCase() + clean.slice(1) : "Workshop update";
+}
 
 function Progress({ status }: { status: string }) {
   if (status === "cancelled") return <div className="alert error"><T k="This order was cancelled. Call us if you have questions." /></div>;
@@ -135,33 +141,6 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
             {order.order_type === "custom" && <span className="chip"><T k="Custom piece" /></span>}
           </div>
           <Progress status={order.status} />
-          {order.progress_photos && order.progress_photos.length > 0 && (
-            <div className="stack" style={{ gap: 12, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
-              <h3 style={{ fontSize: "1.15rem", margin: 0 }}><T k="Workshop progress" /></h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 14 }}>
-                {order.progress_photos.map((p) => {
-                  const stageLabel = STAGE_LABELS[p.stage] ?? p.stage;
-                  return (
-                    <figure key={p.id} className="stack" style={{ gap: 6, margin: 0 }}>
-                      <img
-                        src={progressPhotoUrl(p.url, phone)}
-                        alt={p.note || stageLabel}
-                        loading="lazy"
-                        style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: "var(--radius)", border: "1px solid var(--line)" }}
-                      />
-                      <figcaption className="stack" style={{ gap: 2 }}>
-                        <div className="row between" style={{ gap: 6, alignItems: "center" }}>
-                          <span className="chip" style={{ fontSize: "0.75rem" }}><T k={stageLabel} /></span>
-                          <span className="small muted">{dateText(p.taken_at)}</span>
-                        </div>
-                        {p.note && <p className="small" style={{ margin: 0 }}>{p.note}</p>}
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            </div>
-          )}
           <div className="stack" style={{ gap: 8, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
             {order.items.map((l, i) => (
               <div className="sum-row" key={i}>
@@ -201,6 +180,9 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
           {order.upi_link && (
             <a className={order.online_payment ? "btn" : "btn primary"} href={order.upi_link} style={{ alignSelf: "flex-start" }}><T k="Pay by UPI" /></a>
           )}
+          {order.progress_photos && order.progress_photos.length > 0 && (
+            <ProgressPhotos photos={order.progress_photos} phone={phone} />
+          )}
           {["confirmed", "in_production", "ready", "delivered"].includes(order.status) && (
             <p>
               <Link href={`/comment?order=${encodeURIComponent(order.order_number)}`}><T k="Tell us how it went" /></Link>
@@ -209,6 +191,71 @@ export function TrackForm({ initialNumber = "" }: { initialNumber?: string }) {
           <p className="small muted"><T k="Questions? Call or WhatsApp us and quote your order number." /></p>
         </div>
       )}
+    </div>
+  );
+}
+
+function ProgressPhotos({ photos, phone }: { photos: ProgressPhoto[]; phone: string }) {
+  const tr = useT();
+  const box = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState<ProgressPhoto | null>(null);
+
+  function open(photo: ProgressPhoto) {
+    setActive(photo);
+    box.current?.showModal();
+  }
+
+  return (
+    <div className="stack" style={{ gap: 12, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+      <div>
+        <h3 style={{ fontSize: "1.25rem" }}><T k="Workshop progress" /></h3>
+        <p className="small muted"><T k="Photos shared by our craftspeople as your piece comes together." /></p>
+      </div>
+      <div className="progress-photos">
+        {photos.map((p) => {
+          const label = stageLabel(p.stage);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              className="progress-photo-card"
+              onClick={() => open(p)}
+              aria-label={`${tr(label)}${p.note ? `: ${p.note}` : ""}`}
+            >
+              {/* Private per-order image served with ?phone=... */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={progressPhotoUrl(p.url, phone)} alt={p.note || label} loading="lazy" />
+              <div className="progress-photo-meta">
+                <span className="chip">{tr(label)}</span>
+                <span className="small muted">{dateText(p.taken_at)}</span>
+                {p.note && <p className="small">{p.note}</p>}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <dialog
+        ref={box}
+        className="lightbox"
+        aria-label={tr("Workshop progress photo")}
+        onClose={() => setActive(null)}
+        onClick={(e) => e.target === box.current && box.current?.close()}
+      >
+        {active && (
+          <div className="progress-lightbox-body">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={progressPhotoUrl(active.url, phone)} alt={active.note || stageLabel(active.stage)} />
+            <div className="progress-lightbox-caption">
+              <strong>{tr(stageLabel(active.stage))}</strong>
+              <span className="small"> · {dateText(active.taken_at)}</span>
+              {active.note && <p className="small" style={{ marginTop: 4 }}>{active.note}</p>}
+            </div>
+          </div>
+        )}
+        <button type="button" className="lightbox-close" onClick={() => box.current?.close()} aria-label={tr("Close")}>
+          ✕
+        </button>
+      </dialog>
     </div>
   );
 }
