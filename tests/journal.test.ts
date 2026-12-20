@@ -15,12 +15,15 @@ const down = () => vi.fn().mockRejectedValue(new TypeError("network"));
 
 let api: typeof import("@/lib/api");
 beforeEach(async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
   vi.resetModules();
   api = await import("@/lib/api");
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 describe("journal posts from the shop's server", () => {

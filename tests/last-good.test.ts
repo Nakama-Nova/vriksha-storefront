@@ -4,10 +4,15 @@ import { product } from "./fixtures";
 // The module keeps the last good copy in memory, so each test starts from a fresh copy of it.
 let api: typeof import("@/lib/api");
 beforeEach(async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
   vi.resetModules();
   api = await import("@/lib/api");
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as Response;
 const fail = (status: number) => ({ ok: false, status, json: async () => ({ detail: "x" }) }) as Response;

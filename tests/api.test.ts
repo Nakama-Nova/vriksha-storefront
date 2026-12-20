@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, getAnnouncement, getBanner, getCatalog, getComments, trackOrder } from "@/lib/api";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const reply = (status: number, body: unknown) =>
   vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body } as Response);
@@ -21,6 +24,8 @@ describe("talking to the shop's server", () => {
     await expect(trackOrder("ORD-1", "9000000000")).rejects.toThrow(/Something went wrong/);
   });
   it("says so when the server cannot be reached at all", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network")));
     const err = await trackOrder("ORD-1", "9000000000").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
