@@ -1,4 +1,4 @@
-﻿# Vriksha Studio storefront
+# Vriksha Studio storefront
 
 > 🔎 **Find anything** across Vriksha Studios: [master search page](https://github.com/Nakama-Nova/nakamadesk-backend/blob/main/docs/SEARCH.md)  
 > Search words for this project: website, online shop, catalogue, cart, journal, blog, newsletter, Next.js
@@ -20,6 +20,8 @@ The public website for Vriksha Studio: wood furniture and carvings. Next.js (App
 | `/contact` | Phone / WhatsApp |
 | `/about` | The shop's story |
 | `/privacy`, `/cookies`, `/terms`, `/delivery`, `/refunds`, `/faq` | Policy and questions-and-answers pages. The shop's facts and numbers live in `lib/legal.ts`; they are sensible defaults for a made-to-order wood shop, so the owner should confirm each one and have a lawyer read the pages before relying on them |
+
+**Languages, text sizes, and editable content.** Visitors can switch between five languages and three text sizes. Page words (home cards, About page, custom order, policies) and home photos can be edited by the owner in the backend's site editor, with the original defaults built in.
 
 **No online payment yet.** Checkout creates a draft order; staff confirm by phone and the customer pays an advance by UPI. Prices are always set by the server, never by the browser.
 
