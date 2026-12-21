@@ -1506,7 +1506,9 @@ model-viewer {
 .workshop-fig img {
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
+  padding: 10px;
+  background: var(--warm);
+  border: 1.5px solid rgba(191, 131, 11, 0.45);
   border-radius: var(--radius);
   box-shadow: 0 8px 24px rgba(58, 27, 4, 0.12);
 }
