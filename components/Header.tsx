@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useCart } from "@/lib/cart";
+import { openCartDrawer, useCart } from "@/lib/cart";
 
 const LINKS = [
   { href: "/shop", label: "Shop" },
@@ -53,7 +53,18 @@ export function Header() {
           ))}
         </nav>
         <div className="row">
-          <Link href="/cart" className="cart-link" onClick={() => setOpen(false)} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
+          <Link
+            href="/cart"
+            className="cart-link"
+            onClick={(e) => {
+              setOpen(false);
+              if (path !== "/cart" && path !== "/checkout") {
+                e.preventDefault();
+                openCartDrawer();
+              }
+            }}
+            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
+          >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 4h2.500l2.200 11h10.100l2-8H6.200M9.500 20a.5.5 0 1 0 0-.01M17 20a.5.5 0 1 0 0-.01" />
             </svg>

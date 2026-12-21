@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PageBanner } from "@/components/PageBanner";
@@ -20,7 +21,7 @@ const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Vriksha Studios · Wood furniture and carvings", template: "%s · Vriksha Studios" },
-  description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop. Custom pieces on request. Nothing to pay online.",
+  description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop. Custom pieces on request. Nothing is charged until we call to confirm.",
   alternates: { canonical: "/" },
   openGraph: {
     siteName: "Vriksha Studios",
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SideArt />
         <main id="main">{children}</main>
         <Footer />
+        <CartDrawer />
         <WhatsAppButton />
         <Analytics />
       </body>
