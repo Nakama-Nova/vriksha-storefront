@@ -16,6 +16,39 @@
   --body: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+html[data-theme="festive"] {
+  --brown: #4a1806;
+  --gold: #d4940a;
+  --gold-text: #926000;
+  --surface: #fffdf7;
+  --warm: #fdf3dc;
+  --text: #2e1105;
+  --muted: #765032;
+  --line: #ebd6ad;
+}
+
+html[data-theme="modern"] {
+  --brown: #1f1712;
+  --gold: #b47b2b;
+  --gold-text: #7d5214;
+  --surface: #ffffff;
+  --warm: #f5f4f0;
+  --text: #1b1714;
+  --muted: #5c5650;
+  --line: #e4e0d8;
+}
+
+html[data-theme="monochrome"] {
+  --brown: #141414;
+  --gold: #444444;
+  --gold-text: #222222;
+  --surface: #ffffff;
+  --warm: #f4f4f4;
+  --text: #111111;
+  --muted: #555555;
+  --line: #d9d9d9;
+}
+
 *,
 *::before,
 *::after {

@@ -1,13 +1,17 @@
 import { T } from "@/components/T";
 import Link from "next/link";
-import { getLocations } from "@/lib/api";
+import { getCustomizer, getLocations } from "@/lib/api";
 import { FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from "@/lib/config";
 import { getSite } from "@/lib/settings";
 import { say, type Texts } from "@/lib/words";
 import { LocationMapPreview } from "./LocationMapPreview";
 
 export async function ContactView({ texts }: { texts: Texts }) {
-  const [{ shop, whatsapp }, locations] = await Promise.all([getSite(), getLocations()]);
+  const [{ shop, whatsapp }, locations, customizer] = await Promise.all([
+    getSite(),
+    getLocations(),
+    getCustomizer(),
+  ]);
   const wa = whatsappUrl("Hello, I would like to know more about your furniture.", whatsapp);
   return (
     <section className="section">
@@ -47,7 +51,7 @@ export async function ContactView({ texts }: { texts: Texts }) {
           </p>
           {!shop.phone && !whatsapp && <p><T k="Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply." /></p>}
         </div>
-        <LocationMapPreview locations={locations} />
+        {customizer.theme.show_locations_map && <LocationMapPreview locations={locations} />}
         <div className="row">
           <Link href="/custom" className="btn primary"><T k="Send an enquiry" /></Link>
           <Link href="/shop" className="btn outline"><T k="Browse the shop" /></Link>

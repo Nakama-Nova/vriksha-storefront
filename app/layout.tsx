@@ -12,6 +12,7 @@ import { T } from "@/components/T";
 import { SideArt } from "@/components/SideArt";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { FACEBOOK_URL, INSTAGRAM_URL, SITE_URL } from "@/lib/config";
+import { getCustomizer, getPublicPlugins } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import "./globals.css";
 
@@ -48,9 +49,16 @@ const orgLd = {
 const BOOT = `try{var d=document.documentElement,l=localStorage.getItem("vriksha-lang"),s=localStorage.getItem("vriksha-text");if(/^(te|ta|kn|hi)$/.test(l))d.lang=l;if(/^(large|xlarge)$/.test(s))d.dataset.text=s}catch(e){}`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { shop } = await getSite();
+  const [{ shop }, customizer, plugins] = await Promise.all([getSite(), getCustomizer(), getPublicPlugins()]);
+  const accent = /^#[0-9A-Fa-f]{6}$/.test(customizer.theme.accent_color) ? customizer.theme.accent_color : undefined;
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${heading.variable} ${body.variable}`}
+      data-theme={customizer.theme.preset}
+      style={accent ? ({ "--gold": accent } as React.CSSProperties) : undefined}
+      suppressHydrationWarning
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <a className="skip" href="#main">
@@ -66,7 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main">{children}</main>
         <Footer />
         <CartDrawer />
-        <WhatsAppButton />
+        {plugins.enable_whatsapp_button && <WhatsAppButton />}
         <Analytics />
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustPoints } from "@/components/TrustPoints";
-import { getCatalog, mediaUrl } from "@/lib/api";
+import { getCatalog, getCustomizer, mediaUrl } from "@/lib/api";
 import { CARVINGS, type Carving } from "@/lib/art";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
 import { blocks, say, stepLines, type Texts } from "@/lib/words";
@@ -36,13 +37,13 @@ const HOW = [
 ].join("\n");
 
 /** The home page. The preview page shows it with the owner's drafts. */
-export async function HomeView({ texts }: { texts: Texts }) {
+export async function HomeView({ texts, preview }: { texts: Texts; preview?: string }) {
   // The owner's own photo (desktop app, Website editor), or the one built into the site.
   const photo = (key: string, built: string) => (texts[key] ? mediaUrl(texts[key]) : built);
   const caption = say(texts, "home.workshop_caption", "The family's own advertisement, Madras, 1983.");
   const get = (name: keyof typeof ORIGINAL) => say(texts, `home.${name}`, ORIGINAL[name]);
   const crafts = blocks(get("crafts"));
-  const products = await getCatalog();
+  const [products, customizer] = await Promise.all([getCatalog(), getCustomizer(preview)]);
   const list = products ?? [];
   const featured = list.slice(0, 4);
   const featuredSlugs = new Set(featured.map((p) => p.slug));
@@ -51,8 +52,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
     .slice(0, 4);
   const woods = Array.from(new Set(list.map((p) => p.wood_type).filter((w): w is string => Boolean(w)))).slice(0, 4);
 
-  return (
-    <>
+  const sectionMap: Record<string, ReactNode> = {
+    hero: (
       <section className="hero">
         <div className="wrap">
           <div className="stack" style={{ gap: 22 }}>
@@ -98,15 +99,16 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
-      <FeatureBanner />
-
+    ),
+    feature_banner: <FeatureBanner />,
+    trust_strip: (
       <section className="trust-strip" aria-label="Why buy from us">
         <div className="wrap">
           <TrustPoints />
         </div>
       </section>
-
+    ),
+    crafts: (
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="row between">
@@ -141,7 +143,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
+    ),
+    featured: (
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="row between">
@@ -161,22 +164,23 @@ export async function HomeView({ texts }: { texts: Texts }) {
           )}
         </div>
       </section>
-
-      {popular.length > 0 && (
-        <section className="section warm">
-          <div className="wrap stack" style={{ gap: 24 }}>
-            <div className="row between">
-              <h2><T k="Popular & ready to ship" /></h2>
-              <Link href="/shop?ready=1" className="price"><T k="Shop ready pieces →" /></Link>
-            </div>
-            <div className="grid-products">
-              {popular.map((p) => (
-                <ProductCard key={p.slug} product={p} />
-              ))}
-            </div>
+    ),
+    popular: popular.length > 0 ? (
+      <section className="section warm">
+        <div className="wrap stack" style={{ gap: 24 }}>
+          <div className="row between">
+            <h2><T k="Popular & ready to ship" /></h2>
+            <Link href="/shop?ready=1" className="price"><T k="Shop ready pieces →" /></Link>
           </div>
-        </section>
-      )}
+          <div className="grid-products">
+            {popular.map((p) => (
+              <ProductCard key={p.slug} product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null,
+    workshop: (
 
       <section className="section" aria-labelledby="workshop">
         <div className="wrap workshop">
@@ -216,9 +220,9 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </figure>
         </div>
       </section>
-
-      <Testimonials />
-
+    ),
+    testimonials: <Testimonials />,
+    how_it_works: (
       <section className="section warm" aria-labelledby="how">
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>
@@ -240,7 +244,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
+    ),
+    newsletter: (
       <section className="section">
         <div className="wrap">
           <div className="card warm stack" style={{ gap: 12, maxWidth: 640 }}>
@@ -251,7 +256,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
+    ),
+    cta_band: (
       <section className="cta-band">
         <div className="wrap">
           <div className="stack">
@@ -261,6 +267,16 @@ export async function HomeView({ texts }: { texts: Texts }) {
           <Link href="/custom" className="btn gold"><T k="Request a custom piece" /></Link>
         </div>
       </section>
+    ),
+  };
+
+  return (
+    <>
+      {customizer.sections
+        .filter((s) => s.enabled)
+        .map((s) => (
+          <Fragment key={s.id}>{sectionMap[s.id] ?? null}</Fragment>
+        ))}
     </>
   );
 }

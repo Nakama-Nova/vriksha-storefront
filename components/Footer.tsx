@@ -1,7 +1,7 @@
 import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
-import { getTexts, getVisitors } from "@/lib/api";
+import { getCustomizer, getPublicPages, getTexts, getVisitors } from "@/lib/api";
 import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/config";
 import { POLICY_LINKS } from "@/lib/legal";
 import { getSite } from "@/lib/settings";
@@ -11,7 +11,13 @@ import { NewsletterForm } from "./NewsletterForm";
 import { VisitorCount } from "./VisitorCount";
 
 export async function Footer() {
-  const [texts, { shop, whatsapp }, visitors] = await Promise.all([getTexts(), getSite(), getVisitors()]);
+  const [texts, { shop, whatsapp }, visitors, customizer, customPages] = await Promise.all([
+    getTexts(),
+    getSite(),
+    getVisitors(),
+    getCustomizer(),
+    getPublicPages(),
+  ]);
   const year = new Date().getUTCFullYear();
   return (
     <footer className="footer">
@@ -85,6 +91,13 @@ export async function Footer() {
               <li>
                 <Link href="/contact"><T k="Contact" /></Link>
               </li>
+              {customPages
+                .filter((p) => p.show_in_nav)
+                .map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/p/${p.slug}`}>{p.title}</Link>
+                  </li>
+                ))}
             </ul>
           </div>
           <div>
@@ -107,8 +120,8 @@ export async function Footer() {
       <div className="footer-meta">
         <small>© {year} <T k="Vriksha Studios. All rights reserved. All prices in INR." /></small>
         <div className="footer-meta-right">
-          <VisitorCount initial={visitors} />
-          <LiveClock />
+          {customizer.theme.show_visitor_counter && <VisitorCount initial={visitors} />}
+          {customizer.theme.show_live_clock && <LiveClock />}
         </div>
       </div>
     </footer>
