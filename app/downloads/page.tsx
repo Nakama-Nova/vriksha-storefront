@@ -98,10 +98,14 @@ export default async function DownloadsPage() {
   return (
     <section className="section">
       <div className="wrap stack" style={{ gap: 28 }}>
-        <div className="stack" style={{ gap: 6 }}>
+        <div className="stack" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <span className="chip">Official Vriksha Studios Release</span>
+            <span className="chip">SHA-256 Verified</span>
+          </div>
           <h1><T k="App downloads" /></h1>
           <p className="muted">
-            <T k="Install the latest Vriksha Studios apps for Windows and Android." />
+            <T k="Download the official Vriksha Studios installers for Windows and Android directly from our verified release channel." />
           </p>
         </div>
         <div className="row" style={{ gap: 20, alignItems: "stretch", flexWrap: "wrap" }}>
@@ -117,6 +121,25 @@ export default async function DownloadsPage() {
             item={mobile}
             buttonLabel="Download Android (.apk)"
           />
+        </div>
+        <div className="card stack" style={{ gap: 12 }}>
+          <h2 style={{ fontSize: "1.15rem", margin: 0 }}>
+            <T k="Installation & security verification" />
+          </h2>
+          <p className="small muted" style={{ margin: 0 }}>
+            <T k="Direct studio installers are newly signed per release. If Windows SmartScreen or Android Play Protect asks to confirm:" />
+          </p>
+          <ul className="small" style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
+            <li>
+              <strong>Windows (.exe):</strong>{" "}
+              <T k="Click 'More info' → 'Run anyway' in Windows Defender SmartScreen. You can verify the file hash in PowerShell with:" />{" "}
+              <code>Get-FileHash .\VrikshaStudiosDesk-Setup-*.exe -Algorithm SHA256</code>
+            </li>
+            <li>
+              <strong>Android (.apk):</strong>{" "}
+              <T k="Allow 'Install unknown apps' for your browser once, or tap 'More details' → 'Install anyway' if Play Protect scans the newly released APK." />
+            </li>
+          </ul>
         </div>
       </div>
     </section>
