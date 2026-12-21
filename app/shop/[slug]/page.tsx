@@ -10,6 +10,7 @@ import { ProductQA } from "@/components/ProductQA";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductGallery } from "@/components/ProductGallery";
 import { TrustPoints } from "@/components/TrustPoints";
+import { WoodVisualizer } from "@/components/WoodVisualizer";
 import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } from "@/lib/api";
 import { SITE_URL, whatsappUrl } from "@/lib/config";
 import { describe } from "@/lib/describe";
@@ -197,6 +198,10 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
             </div>
           </div>
         </div>
+
+        <section className="pd-section">
+          <WoodVisualizer woodType={p.wood_type} dimensions={p.dimensions_mm} />
+        </section>
 
         {(desc.intro || desc.blocks.length > 0) && (
           <section className="stack pd-section" aria-labelledby="description" style={{ gap: 12 }}>

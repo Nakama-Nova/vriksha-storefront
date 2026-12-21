@@ -1,6 +1,7 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { WoodEstimator } from "@/components/WoodEstimator";
 import { getFormFields, getTexts } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import { say, stepLines } from "@/lib/words";
@@ -39,7 +40,12 @@ export default async function CustomPage(props: PageProps<"/custom">) {
           </p>
         </div>
       </section>
-      <section className="section">
+      <section className="section" style={{ paddingBottom: 0 }}>
+        <div className="wrap" style={{ maxWidth: 820 }}>
+          <WoodEstimator />
+        </div>
+      </section>
+      <section className="section" id="enquiry">
         <div className="wrap two-col form-cols">
           <EnquiryForm start={start} whatsapp={whatsapp} canCall={!!shop.phone} extraFields={formFields} />
           <aside className="card warm stack" aria-label="How it works">
