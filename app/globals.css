@@ -903,6 +903,27 @@ model-viewer {
 .footer a:hover {
   text-decoration: underline;
 }
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(191, 131, 11, 0.55);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--warm);
+}
+.footer-social a:hover {
+  background: rgba(191, 131, 11, 0.16);
+  text-decoration: none;
+}
 .footer-logo {
   align-self: flex-start;
   background: var(--warm);
