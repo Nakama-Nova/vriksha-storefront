@@ -154,27 +154,47 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
           </div>
 
           <div className="pd-buy card stack" style={{ gap: 14 }}>
-            <p className="price-big">{rupees(p.price)}</p>
-            <p className={`pd-stock${p.made_to_order || p.in_stock ? "" : " out"}`}><T k={availability} />{p.made_to_order && p.lead_time_days ? <>, <T k="about {n} days" v={{ n: p.lead_time_days }} /></> : null}</p>
+            <div className="stack" style={{ gap: 2 }}>
+              <p className="price-big">{rupees(p.price)}</p>
+              <p className="small muted"><T k="Inclusive of all taxes" /></p>
+            </div>
+            <p className={`pd-stock${p.made_to_order || p.in_stock ? "" : " out"}`}>
+              <T k={availability} />
+              {p.made_to_order && p.lead_time_days ? <>, <T k="about {n} days" v={{ n: p.lead_time_days }} /></> : null}
+            </p>
+            {p.ribbon === "few_left" && (
+              <p className="small pd-urgency"><T k="Only a few left — order soon." /></p>
+            )}
             <DeliveryCheck />
             <AddToCart product={p} />
             <dl className="pd-sold small">
               <dt><T k="Made by" /></dt>
               <dd>Vriksha Studios</dd>
               <dt><T k="Delivery" /></dt>
-              <dd><T k="Our own team" /></dd>
+              <dd><T k={ready ? "Dispatches in 2–3 business days" : "Delivered by our own team"} /></dd>
               <dt><T k="Payment" /></dt>
-              <dd><T k="After we call to confirm" /></dd>
+              <dd><T k={ready ? "UPI, Cards, or Pay on Delivery" : "UPI, Cards, or Net Banking after confirmation"} /></dd>
             </dl>
-            {ask ? (
-              <a className="btn outline" href={ask} target="_blank" rel="noopener noreferrer">
-                <T k="Ask on WhatsApp" />
+            <div className="row" style={{ gap: 8 }}>
+              {ask ? (
+                <a className="btn outline" style={{ flex: 1 }} href={ask} target="_blank" rel="noopener noreferrer">
+                  <T k="Ask on WhatsApp" />
+                </a>
+              ) : (
+                <Link className="btn outline" style={{ flex: 1 }} href="/custom">
+                  <T k="Ask us a question" />
+                </Link>
+              )}
+              <a
+                className="btn outline"
+                href={`https://wa.me/?text=${encodeURIComponent(`${p.name} (${rupees(p.price)}) — ${SITE_URL}/shop/${p.slug}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share this piece on WhatsApp"
+              >
+                <T k="Share" />
               </a>
-            ) : (
-              <Link className="btn outline" href="/custom">
-                <T k="Ask us a question" />
-              </Link>
-            )}
+            </div>
           </div>
         </div>
 
