@@ -2,6 +2,7 @@ import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
 import { getTexts } from "@/lib/api";
+import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/config";
 import { POLICY_LINKS } from "@/lib/legal";
 import { getSite } from "@/lib/settings";
 import { say } from "@/lib/words";
@@ -19,6 +20,14 @@ export async function Footer() {
           <span className="brand-name">Vriksha Studios</span>
           <p className="small"><T k={say(texts, "footer.line", "Wood furniture and carved art, made in our own workshops.")} /></p>
           {(shop.phone || whatsapp) && <p className="small">{shop.phone || `WhatsApp +${whatsapp}`}</p>}
+          <div className="row small" style={{ gap: 14 }}>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Vriksha Studios on Instagram">
+              Instagram
+            </a>
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Vriksha Studios on Facebook">
+              Facebook
+            </a>
+          </div>
         </div>
         <div className="row" style={{ gap: 56, alignItems: "flex-start" }}>
           <div>

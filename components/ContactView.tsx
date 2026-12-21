@@ -1,6 +1,6 @@
 import { T } from "@/components/T";
 import Link from "next/link";
-import { whatsappUrl } from "@/lib/config";
+import { FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from "@/lib/config";
 import { getSite } from "@/lib/settings";
 import { say, type Texts } from "@/lib/words";
 
@@ -31,6 +31,18 @@ export async function ContactView({ texts }: { texts: Texts }) {
               </a>
             </p>
           )}
+          <p>
+            <strong>Instagram:</strong>{" "}
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+              @vriksha.studios
+            </a>
+          </p>
+          <p>
+            <strong>Facebook:</strong>{" "}
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
+              Vriksha Studios
+            </a>
+          </p>
           {!shop.phone && !whatsapp && <p><T k="Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply." /></p>}
         </div>
         <div className="row">

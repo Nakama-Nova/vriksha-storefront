@@ -10,7 +10,7 @@ import { Preferences } from "@/components/Preferences";
 import { T } from "@/components/T";
 import { SideArt } from "@/components/SideArt";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { SITE_URL } from "@/lib/config";
+import { FACEBOOK_URL, INSTAGRAM_URL, SITE_URL } from "@/lib/config";
 import { getSite } from "@/lib/settings";
 import "./globals.css";
 
@@ -40,6 +40,7 @@ const orgLd = {
   logo: `${SITE_URL}/brand/logo.png`,
   description: "Handcrafted solid-wood furniture and carved temple art, made to order in our own workshop.",
   areaServed: "IN",
+  sameAs: [INSTAGRAM_URL, FACEBOOK_URL],
 };
 
 // Applies the saved language and text size before the page is first drawn
