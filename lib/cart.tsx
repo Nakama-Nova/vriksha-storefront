@@ -73,6 +73,28 @@ export const setQuantity = (slug: string, quantity: number) =>
 export const removeFromCart = (slug: string) => write(read().filter((i) => i.slug !== slug));
 export const clearCart = () => write([]);
 
+let drawerOpen = false;
+const drawerListeners = new Set<() => void>();
+
+function subscribeDrawer(listener: () => void) {
+  drawerListeners.add(listener);
+  return () => drawerListeners.delete(listener);
+}
+
+export function openCartDrawer() {
+  drawerOpen = true;
+  drawerListeners.forEach((l) => l());
+}
+
+export function closeCartDrawer() {
+  drawerOpen = false;
+  drawerListeners.forEach((l) => l());
+}
+
+export function useCartDrawer() {
+  return useSyncExternalStore(subscribeDrawer, () => drawerOpen, () => false);
+}
+
 export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
   // false while rendering on the server / before hydration, so pages can avoid flashing "empty"

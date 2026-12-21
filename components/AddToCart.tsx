@@ -4,7 +4,7 @@ import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { mediaUrl, type Product } from "@/lib/api";
-import { useCart } from "@/lib/cart";
+import { openCartDrawer, useCart } from "@/lib/cart";
 import { rupees } from "@/lib/format";
 import { trackEvent } from "@/lib/track";
 
@@ -47,6 +47,7 @@ export function AddToCart({ product }: { product: Product }) {
       qty,
     );
     setAdded(qty);
+    openCartDrawer();
     trackEvent("add_to_cart");
   }
 

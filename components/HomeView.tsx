@@ -23,7 +23,7 @@ const ORIGINAL = {
   featured_title: "Pieces from our workshop",
   workshop_points: "You see the price and the making time before you pay anything.\nPieces are made to order, so you can ask for another size, wood or finish.\nOur own team delivers and sets it up.",
   how_title: "How an order works",
-  how_intro: "No online payment, no surprises. A real person talks to you before any money changes hands.",
+  how_intro: "Nothing is charged when you order. A real person talks to you before any money changes hands.",
   news_title: "Notes from the workshop",
   news_text: "New pieces, wood and care advice, and how custom orders come together. A short email now and then.",
 };
@@ -59,7 +59,7 @@ export async function HomeView({ texts }: { texts: Texts }) {
               <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
               <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
             </div>
-            <p className="small muted"><T k={say(texts, "home.note", "Nothing to pay online. We call you to confirm before you pay anything.")} /></p>
+            <p className="small muted"><T k={say(texts, "home.note", "Nothing is charged when you order. We call to confirm before any payment.")} /></p>
           </div>
           {/* Always the carvings: product photos belong in "Featured pieces" below, not here. */}
           <div className="hero-art">

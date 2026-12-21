@@ -2205,3 +2205,148 @@ h3 {
   height: 100%;
   border: 0;
 }
+
+/* Slide-over cart drawer */
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 26, 16, 0.45);
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.18s ease;
+}
+.drawer {
+  width: min(420px, 100vw);
+  height: 100%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 32px rgba(42, 26, 16, 0.22);
+  animation: drawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-head h2 {
+  font-size: 1.45rem;
+}
+.drawer-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brown);
+  cursor: pointer;
+  font-size: 1rem;
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+.drawer-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-thumb {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--warm);
+}
+.drawer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drawer-title {
+  font-weight: 600;
+  text-decoration: none;
+}
+.drawer-title:hover {
+  color: var(--gold-text);
+}
+.drawer-foot {
+  padding: 18px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--warm);
+}
+
+/* Smooth card & button micro-interactions */
+.photo img {
+  transition: transform 0.35s ease;
+}
+.product-card:hover .photo img,
+.product-card:focus-visible .photo img {
+  transform: scale(1.04);
+}
+.cats a.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.cats a.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 22px rgba(58, 27, 4, 0.1);
+}
+.btn {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.hero .wrap > .stack,
+.trust-strip,
+.cats {
+  animation: fadeUp 0.45s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop,
+  .drawer,
+  .hero .wrap > .stack,
+  .trust-strip,
+  .cats {
+    animation: none;
+  }
+  .photo img,
+  .pc-media .photo,
+  .cats a.card,
+  .btn {
+    transition: none;
+  }
+}
