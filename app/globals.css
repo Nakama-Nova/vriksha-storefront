@@ -2139,3 +2139,69 @@ h3 {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* Footer bottom bar: copyright, visitor count, live clock */
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 24px;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 14px 20px 28px;
+  border-top: 1px solid rgba(251, 246, 236, 0.14);
+  color: var(--line);
+  font-size: 0.8rem;
+}
+.footer-meta small {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+.footer-meta-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.footer-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Store & workshop locations map preview (/contact) */
+.locations-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.location-pill.active,
+.location-pill:hover {
+  border-color: var(--gold);
+  background: var(--warm);
+}
+.map-frame {
+  width: 100%;
+  height: 320px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--warm);
+}
+.map-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
