@@ -46,6 +46,7 @@ export function WoodEstimator() {
   const [carvingId, setCarvingId] = useState<string>(CARVINGS[1].id);
   const [sizeId, setSizeId] = useState<string>(SIZES[1].id);
   const [finish, setFinish] = useState<string>(FINISHES[0].id);
+  const [tradePartner, setTradePartner] = useState(false);
 
   const estimate = useMemo(() => {
     const piece = PIECES.find((p) => p.id === pieceId) ?? PIECES[0];
@@ -53,17 +54,18 @@ export function WoodEstimator() {
     const carving = CARVINGS.find((c) => c.id === carvingId) ?? CARVINGS[1];
     const size = SIZES.find((s) => s.id === sizeId) ?? SIZES[1];
 
-    const mid = piece.base * wood.mult * carving.mult * size.mult;
+    const tradeMult = tradePartner ? 0.88 : 1.0;
+    const mid = piece.base * wood.mult * carving.mult * size.mult * tradeMult;
     const low = Math.round((mid * 0.9) / 500) * 500;
     const high = Math.round((mid * 1.12) / 500) * 500;
     const daysMin = piece.days + carving.extraDays;
     const daysMax = daysMin + 6;
     return { piece, wood, carving, size, low, high, daysMin, daysMax };
-  }, [pieceId, woodId, carvingId, sizeId]);
+  }, [pieceId, woodId, carvingId, sizeId, tradePartner]);
 
   function applyToEnquiry() {
     const params = new URLSearchParams({
-      piece: `${estimate.piece.name} (${estimate.carving.name})`,
+      piece: `${tradePartner ? "[TRADE / BULK] " : ""}${estimate.piece.name} (${estimate.carving.name})`,
       wood: estimate.wood.name,
       finish,
       size: `${estimate.size.label} · approx. ${estimate.piece.defaultSize}`,
@@ -145,6 +147,13 @@ export function WoodEstimator() {
           ))}
         </div>
       </div>
+
+      <label className="row" style={{ gap: 8, cursor: "pointer", alignItems: "center" }}>
+        <input type="checkbox" checked={tradePartner} onChange={(e) => setTradePartner(e.target.checked)} />
+        <span className="small">
+          <strong>Trade / Architect / Temple Trust</strong> (applies ~12% bulk &amp; trade estimate)
+        </span>
+      </label>
 
       <div
         className="card stack"
