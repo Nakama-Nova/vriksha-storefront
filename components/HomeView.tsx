@@ -43,7 +43,13 @@ export async function HomeView({ texts }: { texts: Texts }) {
   const get = (name: keyof typeof ORIGINAL) => say(texts, `home.${name}`, ORIGINAL[name]);
   const crafts = blocks(get("crafts"));
   const products = await getCatalog();
-  const featured = (products ?? []).slice(0, 4);
+  const list = products ?? [];
+  const featured = list.slice(0, 4);
+  const featuredSlugs = new Set(featured.map((p) => p.slug));
+  const popular = list
+    .filter((p) => !featuredSlugs.has(p.slug) && (p.ribbon || (!p.made_to_order && p.in_stock)))
+    .slice(0, 4);
+  const woods = Array.from(new Set(list.map((p) => p.wood_type).filter((w): w is string => Boolean(w)))).slice(0, 4);
 
   return (
     <>
@@ -55,6 +61,18 @@ export async function HomeView({ texts }: { texts: Texts }) {
             <p className="lead">
               <T k={say(texts, "home.intro", "Solid-wood furniture and carved temple art, crafted in our own workshop. Choose a piece you love, or tell us what you have in mind and we will build it.")} />
             </p>
+            <form action="/shop" method="get" className="hero-search" role="search" aria-label="Search the shop">
+              <input
+                type="search"
+                name="q"
+                className="input"
+                placeholder="Search chairs, temple carvings, teak tables…"
+                aria-label="Search pieces"
+              />
+              <button type="submit" className="btn primary">
+                <T k="Search" />
+              </button>
+            </form>
             <div className="row">
               <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
               <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
@@ -91,7 +109,20 @@ export async function HomeView({ texts }: { texts: Texts }) {
 
       <section className="section">
         <div className="wrap stack" style={{ gap: 28 }}>
-          <h2><T k={get("crafts_title")} /></h2>
+          <div className="row between">
+            <h2><T k={get("crafts_title")} /></h2>
+            <div className="quick-pills" aria-label="Quick shop filters">
+              <Link href="/shop?ready=1" className="chip ok"><T k="Ready to ship" /></Link>
+              <Link href="/shop?max=15000" className="chip"><T k="Under ₹15,000" /></Link>
+              <Link href="/shop?min=15000&max=40000" className="chip"><T k="₹15,000 – ₹40,000" /></Link>
+              <Link href="/shop?min=40000" className="chip"><T k="₹40,000+" /></Link>
+              {woods.map((w) => (
+                <Link key={w} href={`/shop?wood=${encodeURIComponent(w)}`} className="chip">
+                  {w}
+                </Link>
+              ))}
+            </div>
+          </div>
           <div className="cats">
             {CRAFTS.map((c, i) => {
               const [title = "", ...words] = crafts[i] ?? [];
@@ -121,8 +152,8 @@ export async function HomeView({ texts }: { texts: Texts }) {
             <div className="alert info"><T k={CATALOGUE_NOTICE} /></div>
           ) : featured.length ? (
             <div className="grid-products">
-              {featured.map((p) => (
-                <ProductCard key={p.slug} product={p} />
+              {featured.map((p, i) => (
+                <ProductCard key={p.slug} product={p} priority={i < 4} />
               ))}
             </div>
           ) : (
@@ -130,6 +161,22 @@ export async function HomeView({ texts }: { texts: Texts }) {
           )}
         </div>
       </section>
+
+      {popular.length > 0 && (
+        <section className="section warm">
+          <div className="wrap stack" style={{ gap: 24 }}>
+            <div className="row between">
+              <h2><T k="Popular & ready to ship" /></h2>
+              <Link href="/shop?ready=1" className="price"><T k="Shop ready pieces →" /></Link>
+            </div>
+            <div className="grid-products">
+              {popular.map((p) => (
+                <ProductCard key={p.slug} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section" aria-labelledby="workshop">
         <div className="wrap workshop">

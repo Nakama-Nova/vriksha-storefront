@@ -2,6 +2,7 @@
 
 import { useT } from "@/lib/prefs";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { mediaUrl, type Product } from "@/lib/api";
 import { openCartDrawer, useCart } from "@/lib/cart";
@@ -10,6 +11,7 @@ import { trackEvent } from "@/lib/track";
 
 export function AddToCart({ product }: { product: Product }) {
   const t = useT();
+  const router = useRouter();
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(0); // how many were added by the last click; 0 = not yet
@@ -33,7 +35,7 @@ export function AddToCart({ product }: { product: Product }) {
     };
   }, [soldOut]);
 
-  function onAdd() {
+  function addItem() {
     const photo = product.images[0] ?? product.renders[0];
     add(
       {
@@ -46,9 +48,18 @@ export function AddToCart({ product }: { product: Product }) {
       },
       qty,
     );
+    trackEvent("add_to_cart");
+  }
+
+  function onAdd() {
+    addItem();
     setAdded(qty);
     openCartDrawer();
-    trackEvent("add_to_cart");
+  }
+
+  function onBuyNow() {
+    addItem();
+    router.push("/checkout");
   }
 
   if (soldOut) {
@@ -75,6 +86,9 @@ export function AddToCart({ product }: { product: Product }) {
           {t(added ? "Add another" : "Add to cart")}
         </button>
       </div>
+      <button type="button" className="btn gold block" onClick={onBuyNow}>
+        {t("Buy now")}
+      </button>
       <div aria-live="polite" className="added-note">
         {added > 0 && (
           <div className="alert ok stack" style={{ gap: 10 }}>
