@@ -47,7 +47,7 @@ function DownloadCard({
             </p>
           )}
           <a
-            href={downloadAppUrl(item.download_url)}
+            href={item.download_url.startsWith("http") ? item.download_url : downloadAppUrl(item.download_url)}
             className="btn primary"
             style={{ alignSelf: "flex-start" }}
           >
@@ -63,8 +63,37 @@ function DownloadCard({
   );
 }
 
+async function githubLatest(repo: string, ext: ".exe" | ".apk"): Promise<PublicDownload | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { Accept: "application/vnd.github+json" },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const rel = (await res.json()) as {
+      tag_name?: string;
+      body?: string;
+      assets?: Array<{ name: string; size: number; browser_download_url: string }>;
+    };
+    const asset = rel.assets?.find((a) => a.name.endsWith(ext));
+    if (!asset) return null;
+    return {
+      version: (rel.tag_name || "").replace(/^v/, ""),
+      notes: rel.body || "",
+      file_name: asset.name,
+      size: asset.size,
+      sha256: "",
+      download_url: asset.browser_download_url,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default async function DownloadsPage() {
-  const { desktop, mobile } = await getDownloads();
+  const backend = await getDownloads();
+  const desktop = backend.desktop ?? (await githubLatest("Nakama-Nova/nakama-desktop", ".exe"));
+  const mobile = backend.mobile ?? (await githubLatest("Nakama-Nova/vriksha-mobile", ".apk"));
 
   return (
     <section className="section">
