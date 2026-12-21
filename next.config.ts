@@ -35,8 +35,8 @@ const csp = [
   `img-src 'self' data: blob: ${apiOrigin}`,
   "font-src 'self' data:",
   `connect-src 'self' data: blob: ${apiOrigin} https://www.gstatic.com https://api.razorpay.com https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
-  // Video players for the home banner. Their frames are only created after a visitor presses play (components/BannerMedia.tsx).
-  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com/gsi/",
+  // Video players for the home banner and store map previews.
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com/gsi/ https://www.openstreetmap.org",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

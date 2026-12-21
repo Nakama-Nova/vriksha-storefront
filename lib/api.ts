@@ -393,6 +393,33 @@ export async function getTexts(preview?: string): Promise<Record<string, string>
   }
 }
 
+// ---- visitor counts & store/workshop locations ----
+export type PublicVisitors = { total_visitors: number; today_visitors: number };
+
+export async function getVisitors(fresh = false): Promise<PublicVisitors | null> {
+  try {
+    return await request<PublicVisitors>("/public/visitors", fresh ? NO_STORE : REVALIDATE);
+  } catch {
+    return null;
+  }
+}
+
+export type PublicLocation = {
+  name: string;
+  kind: "shop" | "plant" | string;
+  state: string | null;
+  latitude: number;
+  longitude: number;
+};
+
+export async function getLocations(): Promise<PublicLocation[]> {
+  try {
+    return await request<PublicLocation[]>("/public/locations", REVALIDATE);
+  } catch {
+    return [];
+  }
+}
+
 export type PublicDownload = {
   version: string;
   notes: string;

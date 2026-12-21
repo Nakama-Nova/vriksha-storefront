@@ -1,15 +1,18 @@
 import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
-import { getTexts } from "@/lib/api";
+import { getTexts, getVisitors } from "@/lib/api";
 import { FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/config";
 import { POLICY_LINKS } from "@/lib/legal";
 import { getSite } from "@/lib/settings";
 import { say } from "@/lib/words";
+import { LiveClock } from "./LiveClock";
 import { NewsletterForm } from "./NewsletterForm";
+import { VisitorCount } from "./VisitorCount";
 
 export async function Footer() {
-  const [texts, { shop, whatsapp }] = await Promise.all([getTexts(), getSite()]);
+  const [texts, { shop, whatsapp }, visitors] = await Promise.all([getTexts(), getSite(), getVisitors()]);
+  const year = new Date().getUTCFullYear();
   return (
     <footer className="footer">
       <div className="wrap">
@@ -101,7 +104,13 @@ export async function Footer() {
           <NewsletterForm source="footer" dark />
         </div>
       </div>
-      <small><T k="© Vriksha Studios. All prices in INR." /></small>
+      <div className="footer-meta">
+        <small>© {year} <T k="Vriksha Studios. All rights reserved. All prices in INR." /></small>
+        <div className="footer-meta-right">
+          <VisitorCount initial={visitors} />
+          <LiveClock />
+        </div>
+      </div>
     </footer>
   );
 }
