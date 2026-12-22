@@ -1,6 +1,7 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { SketchVisualizer } from "@/components/SketchVisualizer";
 import { WoodEstimator } from "@/components/WoodEstimator";
 import { getFormFields, getTexts } from "@/lib/api";
 import { getSite } from "@/lib/settings";
@@ -41,8 +42,9 @@ export default async function CustomPage(props: PageProps<"/custom">) {
         </div>
       </section>
       <section className="section" style={{ paddingBottom: 0 }}>
-        <div className="wrap" style={{ maxWidth: 820 }}>
+        <div className="wrap stack" style={{ maxWidth: 820, gap: 20 }}>
           <WoodEstimator />
+          <SketchVisualizer />
         </div>
       </section>
       <section className="section" id="enquiry">

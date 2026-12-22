@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductQA } from "@/components/ProductQA";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductGallery } from "@/components/ProductGallery";
+import { RoomARViewer } from "@/components/RoomARViewer";
 import { TrustPoints } from "@/components/TrustPoints";
 import { WoodVisualizer } from "@/components/WoodVisualizer";
 import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } from "@/lib/api";
@@ -166,6 +167,11 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
             {p.ribbon === "few_left" && (
               <p className="small pd-urgency"><T k="Only a few left — order soon." /></p>
             )}
+            <RoomARViewer
+              name={p.name}
+              imageUrl={(p.images[0] ?? p.renders[0]) ? mediaUrl((p.images[0] ?? p.renders[0]).url) : null}
+              dimensions={p.dimensions_mm}
+            />
             <DeliveryCheck />
             <AddToCart product={p} />
             <dl className="pd-sold small">

@@ -7,6 +7,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustPoints } from "@/components/TrustPoints";
+import { VoiceSearch } from "@/components/VoiceSearch";
 import { getCatalog, getCustomizer, mediaUrl } from "@/lib/api";
 import { CARVINGS, type Carving } from "@/lib/art";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
@@ -74,6 +75,7 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
                 <T k="Search" />
               </button>
             </form>
+            <VoiceSearch />
             <div className="row">
               <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
               <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>

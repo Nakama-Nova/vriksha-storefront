@@ -107,6 +107,11 @@ export function ThanksView() {
           <T k="Print / Save summary" />
         </button>
         <Link href={order ? `/track?order=${encodeURIComponent(order.order_number)}` : "/track"} className="btn outline"><T k="Track this order" /></Link>
+        {order && (
+          <Link href={`/passport/${encodeURIComponent(order.order_number)}`} className="btn outline">
+            <T k="Living Heritage Passport" />
+          </Link>
+        )}
         <Link href="/shop" className="btn outline"><T k="Continue shopping" /></Link>
       </div>
     </div>
