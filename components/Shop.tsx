@@ -7,6 +7,7 @@ import type { Product } from "@/lib/api";
 import { rupees } from "@/lib/format";
 import { activeFilterCount, categoryGroup, DEFAULT_SORT, distinct, filterAndSort, isSortKey, isTypeKey, legacyType, parseRupees, SORTS, TYPES, type ShopFilters, type TypeKey } from "@/lib/shop";
 import { ProductCard } from "./ProductCard";
+import { VoiceSearch } from "./VoiceSearch";
 
 /**
  * Search, kind of piece, category, wood, price, availability and sort over the whole catalogue (a small shop: done in the
@@ -107,6 +108,7 @@ export function Shop({ products }: { products: Product[] }) {
         <div className="field">
           <label htmlFor="q">{tr("Search")}</label>
           <input id="q" className="input" type="search" placeholder={tr("Search pieces")} value={q} onChange={(e) => onSearch(e.target.value)} />
+          <VoiceSearch onTranscript={onSearch} />
         </div>
         {woods.length > 0 && (
           <div className="field">
