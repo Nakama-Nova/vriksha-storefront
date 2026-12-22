@@ -1,7 +1,9 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { getTexts } from "@/lib/api";
+import { SketchVisualizer } from "@/components/SketchVisualizer";
+import { WoodEstimator } from "@/components/WoodEstimator";
+import { getFormFields, getTexts } from "@/lib/api";
 import { getSite } from "@/lib/settings";
 import { say, stepLines } from "@/lib/words";
 
@@ -26,7 +28,7 @@ function textFrom(value: string | string[] | undefined, max: number): string {
 // form with useSearchParams left this page stuck on "Loading..." when it was built on a first visit.
 export default async function CustomPage(props: PageProps<"/custom">) {
   const q = await props.searchParams;
-  const [{ shop, whatsapp }, texts] = await Promise.all([getSite(), getTexts()]);
+  const [{ shop, whatsapp }, texts, formFields] = await Promise.all([getSite(), getTexts(), getFormFields()]);
   const start = { piece: textFrom(q.piece, 150), finish: textFrom(q.finish, 100), wood: textFrom(q.wood, 100), size: textFrom(q.size, 100) };
   return (
     <>
@@ -39,9 +41,15 @@ export default async function CustomPage(props: PageProps<"/custom">) {
           </p>
         </div>
       </section>
-      <section className="section">
+      <section className="section" style={{ paddingBottom: 0 }}>
+        <div className="wrap stack" style={{ maxWidth: 820, gap: 20 }}>
+          <WoodEstimator />
+          <SketchVisualizer />
+        </div>
+      </section>
+      <section className="section" id="enquiry">
         <div className="wrap two-col form-cols">
-          <EnquiryForm start={start} whatsapp={whatsapp} canCall={!!shop.phone} />
+          <EnquiryForm start={start} whatsapp={whatsapp} canCall={!!shop.phone} extraFields={formFields} />
           <aside className="card warm stack" aria-label="How it works">
             <h2 style={{ fontSize: "1.8rem" }}><T k="How it works" /></h2>
             <ol className="steps">

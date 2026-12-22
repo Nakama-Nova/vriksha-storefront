@@ -393,6 +393,144 @@ export async function getTexts(preview?: string): Promise<Record<string, string>
   }
 }
 
+export type ThemePresetId = "heritage" | "festive" | "modern" | "monochrome";
+
+export type SiteTheme = {
+  preset: ThemePresetId;
+  accent_color: string;
+  show_visitor_counter: boolean;
+  show_live_clock: boolean;
+  show_locations_map: boolean;
+};
+
+export type SiteSection = {
+  id: string;
+  label: string;
+  enabled: boolean;
+};
+
+export type SiteCustomizer = {
+  theme: SiteTheme;
+  sections: SiteSection[];
+};
+
+export const DEFAULT_CUSTOMIZER: SiteCustomizer = {
+  theme: {
+    preset: "heritage",
+    accent_color: "",
+    show_visitor_counter: true,
+    show_live_clock: true,
+    show_locations_map: true,
+  },
+  sections: [
+    { id: "hero", label: "Hero Banner & Search", enabled: true },
+    { id: "feature_banner", label: "Feature / Video Banner", enabled: true },
+    { id: "trust_strip", label: "Trust Points Strip", enabled: true },
+    { id: "crafts", label: "Shop by Craft & Quick Filters", enabled: true },
+    { id: "featured", label: "Featured Workshop Pieces", enabled: true },
+    { id: "popular", label: "Popular & Ready-to-Ship", enabled: true },
+    { id: "workshop", label: "Our Workshop & 1983 Story", enabled: true },
+    { id: "testimonials", label: "Customer Reviews", enabled: true },
+    { id: "how_it_works", label: "How an Order Works", enabled: true },
+    { id: "newsletter", label: "Notes from the Workshop", enabled: true },
+    { id: "cta_band", label: "Custom Design Call-to-Action", enabled: true },
+  ],
+};
+
+export async function getCustomizer(preview?: string): Promise<SiteCustomizer> {
+  try {
+    const path = preview ? `/public/customizer?preview=${encodeURIComponent(preview)}` : "/public/customizer";
+    const data = await request<SiteCustomizer>(path, preview ? NO_STORE : REVALIDATE);
+    if (data?.theme && Array.isArray(data?.sections)) return data;
+  } catch {
+    // older backend or offline: fall back to built-in defaults
+  }
+  return DEFAULT_CUSTOMIZER;
+}
+
+export type PublicPage = {
+  slug: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  published: boolean;
+  show_in_nav: boolean;
+};
+
+export async function getPublicPages(): Promise<PublicPage[]> {
+  try {
+    return (await request<PublicPage[]>("/public/pages", REVALIDATE)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublicPage(slug: string): Promise<PublicPage | null> {
+  try {
+    return await request<PublicPage>(`/public/pages/${encodeURIComponent(slug)}`, REVALIDATE);
+  } catch {
+    return null;
+  }
+}
+
+export type FormField = {
+  id: string;
+  label: string;
+  field_type: "text" | "textarea" | "select";
+  required: boolean;
+  options: string[];
+  enabled: boolean;
+};
+
+export async function getFormFields(): Promise<FormField[]> {
+  try {
+    return (await request<FormField[]>("/public/form-fields", REVALIDATE)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export type PromoValidation = {
+  valid: boolean;
+  code?: string;
+  discount_type?: "percent" | "flat";
+  value?: number;
+  discount_amount: number;
+  message: string;
+};
+
+export async function validatePromo(code: string, orderTotal: number): Promise<PromoValidation> {
+  return request<PromoValidation>("/public/promos/validate", {
+    method: "POST",
+    body: JSON.stringify({ code, order_total: orderTotal }),
+    cache: "no-store",
+  });
+}
+
+export type PublicPlugins = {
+  enable_custom_orders: boolean;
+  enable_reviews: boolean;
+  enable_whatsapp_button: boolean;
+  enable_promo_codes: boolean;
+};
+
+export const DEFAULT_PLUGINS: PublicPlugins = {
+  enable_custom_orders: true,
+  enable_reviews: true,
+  enable_whatsapp_button: true,
+  enable_promo_codes: true,
+};
+
+export async function getPublicPlugins(): Promise<PublicPlugins> {
+  try {
+    const data = await request<PublicPlugins>("/public/plugins", REVALIDATE);
+    if (typeof data?.enable_whatsapp_button === "boolean") return data;
+  } catch {
+    // fallback
+  }
+  return DEFAULT_PLUGINS;
+}
+
 // ---- visitor counts & store/workshop locations ----
 export type PublicVisitors = { total_visitors: number; today_visitors: number };
 

@@ -3,6 +3,7 @@
 import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useState } from "react";
+import { validatePromo, type PromoValidation } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { rupees } from "@/lib/format";
 import { DeliveryCheck } from "./DeliveryCheck";
@@ -12,6 +13,21 @@ export function CartView() {
   const { items, ready, total, count, setQuantity, remove } = useCart();
   const t = useT();
   const [deliverable, setDeliverable] = useState<boolean | null>(null);
+  const [promoCode, setPromoCode] = useState("");
+  const [promo, setPromo] = useState<PromoValidation | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
+
+  async function applyPromo() {
+    if (!promoCode.trim()) return;
+    setPromoBusy(true);
+    try {
+      setPromo(await validatePromo(promoCode.trim(), total));
+    } catch {
+      setPromo({ valid: false, discount_amount: 0, message: "Could not check promo code." });
+    } finally {
+      setPromoBusy(false);
+    }
+  }
 
   if (!ready) return <p className="muted">{t("Loading your cart…")}</p>;
   if (!items.length) {
@@ -28,6 +44,8 @@ export function CartView() {
   const hasBespoke = items.some((i) => i.madeToOrder);
   // Pieces are built one after another by the same workshop, so the order is ready when the slowest piece is.
   const makingDays = Math.max(0, ...items.filter((i) => i.madeToOrder).map((i) => i.leadTimeDays ?? 0));
+  const discount = promo?.valid ? Math.min(total, promo.discount_amount) : 0;
+  const finalTotal = Math.max(0, total - discount);
   return (
     <div className="two-col">
       <div>
@@ -82,9 +100,36 @@ export function CartView() {
           <span className="muted">{t("Delivery")}</span>
           <span>{t("Confirmed when we call")}</span>
         </div>
+        {discount > 0 && (
+          <div className="sum-row" style={{ color: "var(--ok)" }}>
+            <span>Promo ({promo?.code})</span>
+            <span>−{rupees(discount)}</span>
+          </div>
+        )}
         <div className="sum-row total">
           <span>{t("Total")}</span>
-          <span>{rupees(total)}</span>
+          <span>{rupees(finalTotal)}</span>
+        </div>
+        <div className="stack" style={{ gap: 6 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <input
+              type="text"
+              className="input"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+              placeholder={t("Promo code")}
+              aria-label={t("Promo code")}
+              style={{ flex: 1 }}
+            />
+            <button type="button" className="btn outline" onClick={applyPromo} disabled={promoBusy || !promoCode.trim()}>
+              {promoBusy ? "…" : t("Apply")}
+            </button>
+          </div>
+          {promo && (
+            <p className="small" style={{ color: promo.valid ? "var(--ok)" : "var(--bad)", margin: 0 }}>
+              {promo.message}
+            </p>
+          )}
         </div>
         <DeliveryCheck onResult={setDeliverable} />
         <Link

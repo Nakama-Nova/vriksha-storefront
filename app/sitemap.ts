@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCatalog } from "@/lib/api";
+import { getCatalog, getPublicPages } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { getPosts } from "@/lib/journal";
 
@@ -21,11 +21,12 @@ const PAGES: [path: string, priority: number][] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [catalog, posts] = await Promise.all([getCatalog(), getPosts()]);
+  const [catalog, posts, customPages] = await Promise.all([getCatalog(), getPosts(), getPublicPages()]);
   return [
     ...PAGES.map(([path, priority]) => ({ url: `${SITE_URL}${path}`, priority })),
     // The catalogue is null when the shop server cannot be reached; the pages above still list.
     ...(catalog ?? []).map((p) => ({ url: `${SITE_URL}/shop/${p.slug}`, priority: 0.8 })),
     ...posts.map((p) => ({ url: `${SITE_URL}/journal/${p.slug}`, lastModified: p.date, priority: 0.6 })),
+    ...customPages.map((p) => ({ url: `${SITE_URL}/p/${p.slug}`, priority: 0.6 })),
   ];
 }

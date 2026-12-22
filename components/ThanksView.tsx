@@ -94,8 +94,24 @@ export function ThanksView() {
         </ol>
       </div>
 
-      <div className="row" style={{ justifyContent: "center" }}>
-        <Link href={order ? `/track?order=${encodeURIComponent(order.order_number)}` : "/track"} className="btn primary"><T k="Track this order" /></Link>
+      <div className="row" style={{ justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+        {upfront && upiId && order && (
+          <a
+            href={`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(pay?.payee_name || "Vriksha Studios")}&tn=${encodeURIComponent(`Order ${order.order_number}`)}&cu=INR`}
+            className="btn primary"
+          >
+            <T k="Pay advance via UPI app" />
+          </a>
+        )}
+        <button type="button" className="btn outline" onClick={() => window.print()}>
+          <T k="Print / Save summary" />
+        </button>
+        <Link href={order ? `/track?order=${encodeURIComponent(order.order_number)}` : "/track"} className="btn outline"><T k="Track this order" /></Link>
+        {order && (
+          <Link href={`/passport/${encodeURIComponent(order.order_number)}`} className="btn outline">
+            <T k="Living Heritage Passport" />
+          </Link>
+        )}
         <Link href="/shop" className="btn outline"><T k="Continue shopping" /></Link>
       </div>
     </div>

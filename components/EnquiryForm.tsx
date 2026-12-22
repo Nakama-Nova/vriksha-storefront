@@ -4,7 +4,7 @@ import { T } from "@/components/T";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { useT } from "@/lib/prefs";
-import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type PublicOrder } from "@/lib/api";
+import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type FormField, type PublicOrder } from "@/lib/api";
 import { accountToken, getAccount, sendAccountEnquiry, watchAccount } from "@/lib/account";
 import { whatsappUrl } from "@/lib/config";
 import { trackEvent } from "@/lib/track";
@@ -23,7 +23,17 @@ const RULES = {
 /** What a product page's "Ask for a custom version" link filled in (read on the server, see app/custom/page.tsx). */
 export type EnquiryStart = { piece: string; finish: string; wood: string; size: string };
 
-export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart; whatsapp: string; canCall: boolean }) {
+export function EnquiryForm({
+  start,
+  whatsapp,
+  canCall,
+  extraFields = [],
+}: {
+  start: EnquiryStart;
+  whatsapp: string;
+  canCall: boolean;
+  extraFields?: FormField[];
+}) {
   const tr = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -90,11 +100,19 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
     if (Object.keys(found).length) return show(found);
     setErrors({});
     const text = (k: string) => String(f.get(k) ?? "").trim();
+    const extraNotes = extraFields
+      .filter((ef) => ef.enabled)
+      .map((ef) => {
+        const val = text(`extra_${ef.id}`);
+        return val ? `${ef.label}: ${val}` : "";
+      })
+      .filter(Boolean);
+    const fullDescription = [text("description"), ...extraNotes].filter(Boolean).join("\n");
     const payload = {
       name: text("name"),
       phone: text("phone"),
       what: text("what"),
-      description: text("description"),
+      description: fullDescription,
       wood: text("wood") || undefined,
       size: text("size") || undefined,
       budget: text("budget") || undefined,
@@ -175,6 +193,30 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
         <label htmlFor="budget"><T k="Budget (optional)" /></label>
         <input id="budget" name="budget" className="input" maxLength={100} placeholder={tr("Approximate range in ₹")} />
       </div>
+      {extraFields
+        .filter((ef) => ef.enabled)
+        .map((ef) => (
+          <div className="field" key={ef.id}>
+            <label htmlFor={`extra_${ef.id}`}>
+              {ef.label}
+              {!ef.required && " (optional)"}
+            </label>
+            {ef.field_type === "select" && ef.options.length > 0 ? (
+              <select id={`extra_${ef.id}`} name={`extra_${ef.id}`} className="input" required={ef.required} defaultValue="">
+                <option value="">Select…</option>
+                {ef.options.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            ) : ef.field_type === "textarea" ? (
+              <textarea id={`extra_${ef.id}`} name={`extra_${ef.id}`} className="textarea" required={ef.required} maxLength={500} />
+            ) : (
+              <input id={`extra_${ef.id}`} name={`extra_${ef.id}`} className="input" required={ef.required} maxLength={200} />
+            )}
+          </div>
+        ))}
       <div className="field">
         <label htmlFor="photos"><T k="Photos or a sketch (optional, up to" />{" "}{MAX_PHOTOS})</label>
         <input

@@ -49,7 +49,7 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
   return (
     <>
       {part("Home page")}
-      <HomeView texts={texts} />
+      <HomeView texts={texts} preview={typeof t === "string" ? t : undefined} />
       {part("About page")}
       <AboutView texts={texts} />
       {part("Contact page")}
