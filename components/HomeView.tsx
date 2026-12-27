@@ -21,7 +21,7 @@ const CRAFTS: { href: string; image: Carving }[] = [
 ];
 const ORIGINAL = {
   crafts_title: "Explore by craft",
-  crafts: "Signature Furniture\nHeirloom chairs, dining tables, beds, and storage joinery in seasoned solid timber.\n\nSacred & Wall Carvings\nHand-chiseled temple panels, deities, carved doorways, and architectural accents.\n\nBespoke Commissions\nShare your vision, dimensions, or a sketch—our artisans bring it to life.",
+  crafts: "Signature Furniture\nHandmade chairs, dining tables, beds, and storage joinery in seasoned solid timber, built with precision and artisan finishing.\n\nTemple & CNC-Carved Art\nHand-finished temple panels, deities, and doorways—with CNC-carved designs clearly marked wherever machine carving is integrated into our furniture.\n\nBespoke Commissions\nShare your vision, dimensions, or a sketch—our workshop crafts it to fit your home.",
   featured_title: "Fresh from the craftsman’s bench",
   workshop_points: "Transparent pricing and crafting timeline before a single rupee is paid.\nBuilt to your room—customise dimensions, timber species, or hand-rubbed finish.\nWhite-glove delivery and in-home placement by our own workshop team.",
   how_title: "From our workshop to your home",
@@ -61,7 +61,7 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
             <span className="eyebrow"><T k={say(texts, "home.eyebrow", "Heirloom Solid-Wood Furniture & Temple Art · Since 1983")} /></span>
             <h1><T k={say(texts, "home.headline", "Wood that remembers the hands that shaped it.")} /></h1>
             <p className="lead">
-              <T k={say(texts, "home.intro", "Seasoned Burma teak, rosewood furniture, and hand-chiseled temple art—crafted to order in our own heritage workshop. Choose a signature piece or commission one tailored to your home.")} />
+              <T k={say(texts, "home.intro", "Seasoned Burma teak, rosewood furniture, and carved temple art—made to order in our own heritage workshop with handmade joinery, precision tools, and clearly marked CNC-carved designs.")} />
             </p>
             <form action="/shop" method="get" className="hero-search" role="search" aria-label="Search the shop">
               <div className="search-input-wrap">
@@ -195,7 +195,7 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
               <T k={say(
                 texts,
                 "home.workshop_story",
-                "Vriksha Studios grew out of a family of master woodcarvers. Our founder's grandfather, M. Subramani Achari of Puthur, earned acclaim for sacred temple replicas and intricate architectural carving. Three generations later, we still honour that hand-chiseled standard in every heirloom piece.",
+                "Vriksha Studios grew out of a family of master woodcarvers. Our founder's grandfather, M. Subramani Achari of Puthur, earned acclaim for sacred temple replicas and intricate architectural carving. Three generations later, we pair handmade joinery and artisan finishing with precision machine tools—and always label CNC-carved designs clearly.",
               )} />
             </p>
             <ul className="tick">

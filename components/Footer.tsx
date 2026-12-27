@@ -27,7 +27,7 @@ export async function Footer() {
             <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} />
           </span>
           <span className="brand-name">Vriksha Studios</span>
-          <p className="small"><T k={say(texts, "footer.line", "Heirloom solid-wood furniture & hand-carved temple art, crafted in our own workshops since 1983.")} /></p>
+          <p className="small"><T k={say(texts, "footer.line", "Solid-wood furniture & carved temple art—handmade in our own workshops since 1983, with CNC-carved designs clearly marked.")} /></p>
           {(shop.phone || whatsapp) && <p className="small">{shop.phone || `WhatsApp +${whatsapp}`}</p>}
           <div className="footer-social">
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Vriksha Studios on Instagram">
