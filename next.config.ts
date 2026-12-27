@@ -58,8 +58,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // The camera and spatial tracking are only for "view in your room" on a 3D piece; nothing else is allowed.
-  { key: "Permissions-Policy", value: "camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\"), usb=()" },
+  // Allow camera for 3D/AR room view and microphone for voice search on this origin.
+  { key: "Permissions-Policy", value: "camera=(self), xr-spatial-tracking=(self), microphone=(self), geolocation=(), payment=(self \"https://api.razorpay.com\"), usb=()" },
 ];
 
 // ---- Product photos -------------------------------------------------------------------------

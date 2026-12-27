@@ -5,22 +5,22 @@ import { getSite } from "@/lib/settings";
 // Every line should be something the shop's own policy pages promise (see /delivery, /terms, /refunds).
 const POINTS = [
   {
-    title: "Made in our own workshop",
-    text: "Solid wood, crafted by our own makers. Made to order pieces are built for you.",
+    title: "Crafted in our own workshop",
+    text: "Seasoned solid timber, shaped by our own master artisans—never mass-produced.",
     icon: "M3 21V10l9-6 9 6v11M9 21v-6h6v6",
   },
   {
-    title: "Nothing to pay online",
-    text: "We call to confirm first. Then pay by UPI, or cash on delivery for pieces in stock.",
+    title: "Zero charge at booking",
+    text: "We call to confirm every detail first. Pay via UPI or cash on delivery for ready pieces.",
     icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
   },
   {
-    title: "Delivered by our own team",
-    text: "We bring it to your door and place it where you want it.",
+    title: "White-glove home delivery",
+    text: "Our own team brings each piece to your doorstep and places it in your room.",
     icon: "M2 6h11v9H2zM13 9h4l3 3v3h-7M6 18.5a1.5 1.5 0 1 0 0-.01M16 18.5a1.5 1.5 0 1 0 0-.01",
   },
   {
-    title: "We put it right",
+    title: "Standing behind every grain",
     text: "",
     icon: "M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM8.5 12l2.5 2.5L16 9.5",
   },

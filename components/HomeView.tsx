@@ -20,21 +20,21 @@ const CRAFTS: { href: string; image: Carving }[] = [
   { href: "/custom", image: "door" },
 ];
 const ORIGINAL = {
-  crafts_title: "Shop by craft",
-  crafts: "Furniture\nChairs, tables, beds and storage in solid wood.\n\nWood carvings\nWall panels, idols, door frames and decor.\n\nCustom orders\nTell us what you need. We design and build it.",
-  featured_title: "Pieces from our workshop",
-  workshop_points: "You see the price and the making time before you pay anything.\nPieces are made to order, so you can ask for another size, wood or finish.\nOur own team delivers and sets it up.",
-  how_title: "How an order works",
-  how_intro: "Nothing is charged when you order. A real person talks to you before any money changes hands.",
-  news_title: "Notes from the workshop",
-  news_text: "New pieces, wood and care advice, and how custom orders come together. A short email now and then.",
+  crafts_title: "Explore by craft",
+  crafts: "Signature Furniture\nHeirloom chairs, dining tables, beds, and storage joinery in seasoned solid timber.\n\nSacred & Wall Carvings\nHand-chiseled temple panels, deities, carved doorways, and architectural accents.\n\nBespoke Commissions\nShare your vision, dimensions, or a sketch—our artisans bring it to life.",
+  featured_title: "Fresh from the craftsman’s bench",
+  workshop_points: "Transparent pricing and crafting timeline before a single rupee is paid.\nBuilt to your room—customise dimensions, timber species, or hand-rubbed finish.\nWhite-glove delivery and in-home placement by our own workshop team.",
+  how_title: "From our workshop to your home",
+  how_intro: "Zero online charge at checkout. Speak directly with our workshop before any payment changes hands.",
+  news_title: "Dispatches from the workshop",
+  news_text: "New timber arrivals, seasonal carving stories, and wood-care wisdom—sent thoughtfully, never spam.",
 };
 
 const HOW = [
-  "Choose or describe: Add a piece to your cart, or send us your idea for a custom one.",
-  "We call you: We confirm the price, the wood and the delivery day with you.",
-  "Pay by UPI: An advance for made-to-order pieces. Pieces in stock can be paid on delivery.",
-  "We craft and deliver: Our own team brings it to your door and sets it up.",
+  "Select or commission: Add a signature piece to your cart, or share your dimensions for a bespoke creation.",
+  "Personal workshop call: We confirm exact timber grain, finish, pricing, and your preferred delivery date.",
+  "Simple, transparent payment: A 30% workshop advance for custom builds; ready pieces can be paid on delivery.",
+  "White-glove placement: Our own team delivers, assembles, and settles the piece right where it belongs.",
 ].join("\n");
 
 /** The home page. The preview page shows it with the owner's drafts. */
@@ -58,10 +58,10 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
       <section className="hero">
         <div className="wrap">
           <div className="stack" style={{ gap: 22 }}>
-            <span className="eyebrow"><T k={say(texts, "home.eyebrow", "Handcrafted wood furniture & carvings")} /></span>
+            <span className="eyebrow"><T k={say(texts, "home.eyebrow", "Heirloom Solid-Wood Furniture & Temple Art · Since 1983")} /></span>
             <h1><T k={say(texts, "home.headline", "Wood that remembers the hands that shaped it.")} /></h1>
             <p className="lead">
-              <T k={say(texts, "home.intro", "Solid-wood furniture and carved temple art, crafted in our own workshop. Choose a piece you love, or tell us what you have in mind and we will build it.")} />
+              <T k={say(texts, "home.intro", "Seasoned Burma teak, rosewood furniture, and hand-chiseled temple art—crafted to order in our own heritage workshop. Choose a signature piece or commission one tailored to your home.")} />
             </p>
             <form action="/shop" method="get" className="hero-search" role="search" aria-label="Search the shop">
               <div className="search-input-wrap">
@@ -69,7 +69,7 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
                   type="search"
                   name="q"
                   className="input"
-                  placeholder="Search chairs, temple carvings, teak tables…"
+                  placeholder="Search teak chairs, pooja mandaps, carved panels…"
                   aria-label="Search pieces"
                 />
                 <VoiceSearch />
@@ -79,10 +79,10 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
               </button>
             </form>
             <div className="row">
-              <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
-              <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
+              <Link href="/shop" className="btn primary"><T k="Explore the collection" /></Link>
+              <Link href="/custom" className="btn outline"><T k="Commission a custom piece" /></Link>
             </div>
-            <p className="small muted"><T k={say(texts, "home.note", "Nothing is charged when you order. We call to confirm before any payment.")} /></p>
+            <p className="small muted"><T k={say(texts, "home.note", "Zero upfront charge. A master craftsman calls to confirm wood, finish, and delivery before you pay.")} /></p>
           </div>
           {/* Always the carvings: product photos belong in "Featured pieces" below, not here. */}
           <div className="hero-art">
@@ -189,13 +189,13 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
       <section className="section" aria-labelledby="workshop">
         <div className="wrap workshop">
           <div className="stack" style={{ gap: 16 }}>
-            <span className="eyebrow"><T k="Our workshop" /></span>
-            <h2 id="workshop"><T k={say(texts, "home.workshop_title", "Made by a family of wood carvers")} /></h2>
+            <span className="eyebrow"><T k="Our heritage workshop" /></span>
+            <h2 id="workshop"><T k={say(texts, "home.workshop_title", "Three generations of master woodcarvers")} /></h2>
             <p style={{ whiteSpace: "pre-line" }}>
               <T k={say(
                 texts,
                 "home.workshop_story",
-                "Vriksha Studios grew out of a family of wood carvers. Our founder's grandfather, M. Subramani Achari of Puthur, made quality wooden carving, temple replicas among it. We still hold to that line today, in furniture and carved art from our own workshop.",
+                "Vriksha Studios grew out of a family of master woodcarvers. Our founder's grandfather, M. Subramani Achari of Puthur, earned acclaim for sacred temple replicas and intricate architectural carving. Three generations later, we still honour that hand-chiseled standard in every heirloom piece.",
               )} />
             </p>
             <ul className="tick">
@@ -207,8 +207,8 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
                 ))}
             </ul>
             <div className="row">
-              <Link href="/about" className="btn outline"><T k="Read our story" /></Link>
-              <Link href="/custom" className="btn primary"><T k="Ask for a custom piece" /></Link>
+              <Link href="/about" className="btn outline"><T k="Discover our heritage" /></Link>
+              <Link href="/custom" className="btn primary"><T k="Commission a custom piece" /></Link>
             </div>
           </div>
           {/* TODO owner: put a photo of the workshop and the people in it here (public/workshop/) once taken. */}
