@@ -34,6 +34,18 @@ const usual = ({ shop: SHOP, policy: POLICY }: Site): { q: string; a: ReactNode 
     ),
   },
   {
+    q: "Do you use CNC machines or hand carving?",
+    a: (
+      <><T k="We use both—and we are always transparent about it. Even on a handmade wooden bed or door, we use precision machine tools for joinery and CNC carving for intricate panel motifs, then finish every piece by hand. Any CNC-carved design is clearly noted." /></>
+    ),
+  },
+  {
+    q: "What is Reclaimed Burma Teak (Demolition Timber)?",
+    a: (
+      <><T k="It is heritage Burma teak recovered from decades-old buildings. Because it has air-seasoned naturally for generations and is rich in natural oils, it is remarkably stable, termite-resistant, and ideal for heirloom beds, doors, and carvings." /></>
+    ),
+  },
+  {
     q: "Can I order something that is not on the website?",
     a: (
       <><T k="Yes. Send us a" />{" "}<Link href="/custom"><T k="custom-order enquiry" /></Link>{" "}<T k="with what you have in mind: the piece, the wood, the size and a photo or sketch if you have one. We reply, agree the design and price with you, and then begin." /></>

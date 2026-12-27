@@ -22,6 +22,7 @@ const STEPS = [
 const STAGE_LABELS: Record<string, string> = {
   timber_selected: "Timber selected",
   rough_carving: "Rough carving",
+  cnc_carving: "CNC carving",
   hand_finishing: "Hand finishing",
   polishing: "Polishing",
   ready: "Ready",
