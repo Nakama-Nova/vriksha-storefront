@@ -155,6 +155,24 @@ export function AboutView({ texts }: { texts: Texts }) {
         </div>
       </section>
 
+      <section className="section warm" aria-labelledby="registrations">
+        <div className={`wrap ${s.narrow} stack`} style={{ gap: 16 }}>
+          <h2 id="registrations">Workshop &amp; Government Registrations</h2>
+          <div className="grid2">
+            <div className="card stack" style={{ gap: 6 }}>
+              <strong>Registered Micro Enterprise</strong>
+              <span className="small muted">UDYAM: <code>UDYAM-AP-23-0182047</code></span>
+              <span className="small muted">AP Labour Dept Reg: <code>AP-23-32-004-04537183</code></span>
+            </div>
+            <div className="card stack" style={{ gap: 6 }}>
+              <strong>Heritage Workshop Location</strong>
+              <span className="small muted">Thorur Village, Puthur Mandal, Tirupati District, Andhra Pradesh</span>
+              <span className="small muted">Handmade joinery · Precision tooling · Clearly marked CNC-carved designs</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className={`cta-band ${s.closing}`} aria-labelledby="tradition">
         <div className={s.narrow}>
           <h2 id="tradition">{get("closing_title")}</h2>

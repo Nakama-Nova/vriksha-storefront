@@ -43,6 +43,25 @@ export default async function CustomPage(props: PageProps<"/custom">) {
       </section>
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="wrap stack" style={{ maxWidth: 820, gap: 20 }}>
+          <div className="stack" style={{ gap: 10 }}>
+            <strong className="small muted"><T k="Quick-start templates (tap to pre-fill your enquiry):" /></strong>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {[
+                { label: "Pooja Mandap", piece: "Custom Pooja Mandap with carved pillars", wood: "Burma Teak", size: "4 × 2 × 6 ft", finish: "Natural matte polish" },
+                { label: "Handmade Bed + CNC Headboard", piece: "King-size handmade wooden bed with CNC-carved headboard motif", wood: "Reclaimed Burma Teak", size: "6 × 6.5 ft", finish: "Satin teak finish" },
+                { label: "Carved Main Door Frame", piece: "Traditional carved main entrance door & frame", wood: "Burma Teak", size: "7 × 3.5 ft", finish: "Rich walnut polish" },
+                { label: "Solid Timber Dining Table", piece: "6-seater solid wood dining table", wood: "Teak", size: "6 × 3 × 2.5 ft", finish: "Natural oil finish" },
+              ].map((tpl) => (
+                <a
+                  key={tpl.label}
+                  href={`/custom?piece=${encodeURIComponent(tpl.piece)}&wood=${encodeURIComponent(tpl.wood)}&size=${encodeURIComponent(tpl.size)}&finish=${encodeURIComponent(tpl.finish)}#enquiry`}
+                  className="chip"
+                >
+                  <T k={tpl.label} />
+                </a>
+              ))}
+            </div>
+          </div>
           <WoodEstimator />
           <SketchVisualizer />
         </div>
