@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
+import { AdvanceDeliveryCalculator } from "@/components/AdvanceDeliveryCalculator";
 import { DeliveryCheck } from "@/components/DeliveryCheck";
 import { Customise } from "@/components/Customise";
 import { ProductCard } from "@/components/ProductCard";
@@ -10,6 +11,7 @@ import { ProductQA } from "@/components/ProductQA";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductGallery } from "@/components/ProductGallery";
 import { RoomARViewer } from "@/components/RoomARViewer";
+import { StickyProductBar } from "@/components/StickyProductBar";
 import { TrustPoints } from "@/components/TrustPoints";
 import { WoodVisualizer } from "@/components/WoodVisualizer";
 import { getCatalog, getProduct, mediaUrl, shareImageUrl, getRecommendedFor } from "@/lib/api";
@@ -172,8 +174,18 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
               imageUrl={(p.images[0] ?? p.renders[0]) ? mediaUrl((p.images[0] ?? p.renders[0]).url) : null}
               dimensions={p.dimensions_mm}
             />
+            <AdvanceDeliveryCalculator price={p.price} madeToOrder={p.made_to_order} leadTimeDays={p.lead_time_days} />
             <DeliveryCheck />
             <AddToCart product={p} />
+            <StickyProductBar
+              slug={p.slug}
+              name={p.name}
+              price={p.price}
+              image={(p.images[0] ?? p.renders[0]) ? mediaUrl((p.images[0] ?? p.renders[0]).url) : undefined}
+              madeToOrder={p.made_to_order}
+              leadTimeDays={p.lead_time_days}
+              inStock={p.in_stock}
+            />
             <dl className="pd-sold small">
               <dt><T k="Made by" /></dt>
               <dd>Vriksha Studios</dd>

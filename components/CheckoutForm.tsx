@@ -181,7 +181,13 @@ export function CheckoutForm() {
   }
 
   return (
-    <form className="two-col" onSubmit={onSubmit} onInput={onInput} noValidate>
+    <div className="stack" style={{ gap: 20 }}>
+      <ol className="checkout-steps" aria-label={t("Checkout steps")}>
+        <li className="done"><span>1</span> {t("Your Piece")}</li>
+        <li className="active"><span>2</span> {t("Delivery Details")}</li>
+        <li><span>3</span> {t("Workshop Confirmation")}</li>
+      </ol>
+      <form className="two-col" onSubmit={onSubmit} onInput={onInput} noValidate>
       <div className="stack" style={{ gap: 24 }}>
         <ErrorSummary errors={errors} labels={LABELS} order={ORDER} />
         <div className="alert info row between">
@@ -371,5 +377,6 @@ export function CheckoutForm() {
         </p>
       </aside>
     </form>
+    </div>
   );
 }

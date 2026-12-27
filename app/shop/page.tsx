@@ -1,6 +1,7 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RecentlyViewedStrip } from "@/components/RecentlyViewedStrip";
 import { Shop } from "@/components/Shop";
 import { getCatalog, getTexts } from "@/lib/api";
 import { say } from "@/lib/words";
@@ -22,9 +23,12 @@ export default async function ShopPage() {
           <div className="alert info">{CATALOGUE_NOTICE}</div>
         ) : (
           // Suspense: Shop reads ?category= from the URL in the browser
-          <Suspense fallback={<p className="muted"><T k="Loading…" /></p>}>
-            <Shop products={products} />
-          </Suspense>
+          <>
+            <Suspense fallback={<p className="muted"><T k="Loading…" /></p>}>
+              <Shop products={products} />
+            </Suspense>
+            <RecentlyViewedStrip products={products} />
+          </>
         )}
       </div>
     </section>

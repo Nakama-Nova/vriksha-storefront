@@ -6,6 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { openCartDrawer, useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
+import { openSearchModal } from "./SearchModal";
+import { openWishlistDrawer } from "./WishlistDrawer";
 
 const LINKS = [
   { href: "/shop", label: "Shop" },
@@ -19,6 +22,7 @@ const LINKS = [
 
 export function Header() {
   const { count } = useCart();
+  const { count: wishCount } = useWishlist();
   const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -53,6 +57,37 @@ export function Header() {
           ))}
         </nav>
         <div className="row">
+          <button
+            type="button"
+            className="cart-link header-icon-btn"
+            onClick={() => {
+              setOpen(false);
+              openSearchModal();
+            }}
+            aria-label={t("Search")}
+            title={`${t("Search")} (⌘K)`}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <span className="hide-sm">{t("Search")}</span>
+          </button>
+          <button
+            type="button"
+            className="cart-link header-icon-btn"
+            onClick={() => {
+              setOpen(false);
+              openWishlistDrawer();
+            }}
+            aria-label={`${t("Saved pieces")}, ${wishCount}`}
+            title={t("Saved pieces")}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 21s-7-4.35-9.33-8.36C.77 9.4 2.38 5 6.3 5c2.14 0 3.7 1.15 4.7 2.55C12 6.15 13.56 5 15.7 5c3.92 0 5.53 4.4 3.63 7.64C19 16.65 12 21 12 21z" />
+            </svg>
+            {wishCount > 0 && <span className="cart-count">{wishCount}</span>}
+          </button>
           <Link
             href="/cart"
             className="cart-link"
