@@ -49,11 +49,24 @@ export async function ContactView({ texts }: { texts: Texts }) {
               Vriksha Studios
             </a>
           </p>
+          <p>
+            <strong><T k="Hours:" /></strong> <T k="Mon – Sat · 9:30 AM – 7:00 PM IST" />
+          </p>
           {!shop.phone && !whatsapp && <p><T k="Our phone and WhatsApp numbers will appear here soon. Until then, send us an enquiry and we will reply." /></p>}
         </div>
         {customizer.theme.show_locations_map && <LocationMapPreview locations={locations} />}
-        <div className="row">
+        <div className="row" style={{ flexWrap: "wrap" }}>
           <Link href="/custom" className="btn primary"><T k="Send an enquiry" /></Link>
+          {whatsappUrl("Hello, I would like to book a live video walkthrough of your workshop & timber.", whatsapp) && (
+            <a
+              href={whatsappUrl("Hello, I would like to book a live video walkthrough of your workshop & timber.", whatsapp)!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn outline"
+            >
+              <T k="Book a workshop video walkthrough" />
+            </a>
+          )}
           <Link href="/shop" className="btn outline"><T k="Browse the shop" /></Link>
         </div>
       </div>

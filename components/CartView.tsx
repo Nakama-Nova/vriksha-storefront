@@ -110,6 +110,12 @@ export function CartView() {
           <span>{t("Total")}</span>
           <span>{rupees(finalTotal)}</span>
         </div>
+        {hasBespoke && finalTotal > 0 && (
+          <div className="sum-row small">
+            <span className="muted">{t("Est. 30% advance (after call)")}</span>
+            <strong>{rupees(Math.round(finalTotal * 0.3))}</strong>
+          </div>
+        )}
         <div className="stack" style={{ gap: 6 }}>
           <div className="row" style={{ gap: 8 }}>
             <input
