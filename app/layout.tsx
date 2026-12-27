@@ -28,7 +28,7 @@ const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Vriksha Studios · Heirloom Solid-Wood Furniture & Temple Carvings", template: "%s · Vriksha Studios" },
-  description: "Seasoned solid-wood furniture and hand-chiseled temple art, crafted to order in our own heritage workshop. Bespoke commissions welcome. Zero upfront charge until we call to confirm.",
+  description: "Seasoned solid-wood furniture and carved temple art, made to order in our own heritage workshop with handmade joinery and clearly marked CNC-carved designs. Zero upfront charge until we call to confirm.",
   alternates: { canonical: "/" },
   openGraph: {
     siteName: "Vriksha Studios",

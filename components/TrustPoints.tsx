@@ -6,7 +6,7 @@ import { getSite } from "@/lib/settings";
 const POINTS = [
   {
     title: "Crafted in our own workshop",
-    text: "Seasoned solid timber, shaped by our own master artisans—never mass-produced.",
+    text: "Seasoned solid timber, handmade joinery, and precision tooling—with CNC-carved designs clearly noted.",
     icon: "M3 21V10l9-6 9 6v11M9 21v-6h6v6",
   },
   {
