@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FeatureBanner } from "@/components/FeatureBanner";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
+import { TaglineRotator } from "@/components/TaglineRotator";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustPoints } from "@/components/TrustPoints";
 import { VoiceSearch } from "@/components/VoiceSearch";
@@ -58,10 +59,10 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
       <section className="hero">
         <div className="wrap">
           <div className="stack" style={{ gap: 22 }}>
-            <span className="eyebrow"><T k={say(texts, "home.eyebrow", "Heirloom Solid-Wood Furniture & Temple Art · Since 1983")} /></span>
+            <TaglineRotator customPrimary={texts["home.eyebrow"]} />
             <h1><T k={say(texts, "home.headline", "Wood that remembers the hands that shaped it.")} /></h1>
             <p className="lead">
-              <T k={say(texts, "home.intro", "Seasoned Burma teak, rosewood furniture, and carved temple art—made to order in our own heritage workshop with handmade joinery, precision tools, and clearly marked CNC-carved designs.")} />
+              <T k={say(texts, "home.intro", "Wood carvings, seasoned timber, and reclaimed Burma teak (demolition) furniture—crafted to order in our own heritage workshop with handmade joinery, precision tools, and clearly marked CNC-carved designs.")} />
             </p>
             <form action="/shop" method="get" className="hero-search" role="search" aria-label="Search the shop">
               <div className="search-input-wrap">
