@@ -2991,3 +2991,40 @@ h3 {
   white-space: normal;
   z-index: 25;
 }
+
+/* === Multi-Tagline Rotator === */
+.tagline-active {
+  animation: tagline-fade 0.45s ease;
+}
+@keyframes tagline-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.tagline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tagline-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.tagline-pill:hover,
+.tagline-pill.active {
+  border-color: var(--gold);
+  background: var(--warm);
+  color: var(--brown);
+}
