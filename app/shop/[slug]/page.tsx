@@ -123,10 +123,17 @@ export default async function ProductPage(props: PageProps<"/shop/[slug]">) {
               <Link href="/about"><T k="By Vriksha Studios: our workshop and family craft" /></Link>
             </p>
             {(ribbonText(p.ribbon) || p.made_to_order || ready) && (
-              <div className="row" style={{ gap: 8 }}>
+              <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                 {ribbonText(p.ribbon) && <span className={`ribbon-chip ribbon-${p.ribbon}`}><T k={ribbonText(p.ribbon)!} /></span>}
                 {p.made_to_order && <span className="chip"><T k="Made to order" /></span>}
                 {ready && <span className="chip ok"><T k="Ready to ship" /></span>}
+                <span className="chip"><T k="Handmade joinery" /></span>
+                {/\bcnc\b/i.test([p.name, p.short_desc, ...(p.specs ?? []).map((s) => `${s.label} ${s.value}`)].filter(Boolean).join(" ")) && (
+                  <span className="chip"><T k="CNC-carved design" /></span>
+                )}
+                {p.wood_type && /burma/i.test(p.wood_type) && (
+                  <span className="chip ok"><T k="Reclaimed Burma Teak" /></span>
+                )}
               </div>
             )}
             <hr className="pd-rule" />

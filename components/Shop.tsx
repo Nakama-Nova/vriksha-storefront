@@ -153,6 +153,32 @@ export function Shop({ products }: { products: Product[] }) {
               onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             />
           </div>
+          <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={filters.min === null && filters.max === 15000}
+              onClick={() => update({ min: null, max: "15000" })}
+            >
+              {tr("Under ₹15,000")}
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={filters.min === 15000 && filters.max === 40000}
+              onClick={() => update({ min: "15000", max: "40000" })}
+            >
+              ₹15k – ₹40k
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={filters.min === 40000 && filters.max === null}
+              onClick={() => update({ min: "40000", max: null })}
+            >
+              ₹40,000+
+            </button>
+          </div>
         </div>
         <div className="field">
           <label htmlFor="sort">{tr("Sort by")}</label>
