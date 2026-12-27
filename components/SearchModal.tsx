@@ -84,22 +84,22 @@ export function SearchModal({ products }: { products: Product[] }) {
           </button>
         </div>
         <form onSubmit={submit} className="hero-search" style={{ maxWidth: "100%" }}>
-          <input
-            ref={inputRef}
-            type="search"
-            className="input"
-            placeholder={t("Search chairs, temple carvings, teak tables…")}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label={t("Search pieces")}
-          />
+          <div className="search-input-wrap">
+            <input
+              ref={inputRef}
+              type="search"
+              className="input"
+              placeholder={t("Search chairs, temple carvings, teak tables…")}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label={t("Search pieces")}
+            />
+            <VoiceSearch onTranscript={(text) => setQ(text)} />
+          </div>
           <button type="submit" className="btn primary">
             {t("Search")}
           </button>
         </form>
-        <div style={{ marginTop: 10 }}>
-          <VoiceSearch onTranscript={(text) => setQ(text)} />
-        </div>
 
         <div className="search-results stack" style={{ gap: 8, marginTop: 16 }}>
           {matches.length === 0 ? (

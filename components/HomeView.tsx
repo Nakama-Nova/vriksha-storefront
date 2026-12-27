@@ -64,18 +64,20 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
               <T k={say(texts, "home.intro", "Solid-wood furniture and carved temple art, crafted in our own workshop. Choose a piece you love, or tell us what you have in mind and we will build it.")} />
             </p>
             <form action="/shop" method="get" className="hero-search" role="search" aria-label="Search the shop">
-              <input
-                type="search"
-                name="q"
-                className="input"
-                placeholder="Search chairs, temple carvings, teak tables…"
-                aria-label="Search pieces"
-              />
+              <div className="search-input-wrap">
+                <input
+                  type="search"
+                  name="q"
+                  className="input"
+                  placeholder="Search chairs, temple carvings, teak tables…"
+                  aria-label="Search pieces"
+                />
+                <VoiceSearch />
+              </div>
               <button type="submit" className="btn primary">
                 <T k="Search" />
               </button>
             </form>
-            <VoiceSearch />
             <div className="row">
               <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
               <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
