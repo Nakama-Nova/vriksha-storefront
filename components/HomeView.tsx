@@ -16,13 +16,14 @@ import { blocks, say, stepLines, type Texts } from "@/lib/words";
 
 // where each card leads and its built-in picture; the words and photos can be changed
 const CRAFTS: { href: string; image: Carving }[] = [
-  { href: "/shop?type=furniture", image: "furniture" },
   { href: "/shop?type=sculpture", image: "ganesha-painted" },
-  { href: "/custom", image: "door" },
+  { href: "/shop?type=furniture", image: "furniture" },
+  { href: "/shop?category=Doors", image: "door" },
+  { href: "/custom", image: "balaji" },
 ];
 const ORIGINAL = {
-  crafts_title: "Explore by craft",
-  crafts: "Signature Furniture\nHandmade chairs, dining tables, beds, and storage joinery in seasoned solid timber, built with precision and artisan finishing.\n\nTemple & CNC-Carved Art\nHand-finished temple panels, deities, and doorways—with CNC-carved designs clearly marked wherever machine carving is integrated into our furniture.\n\nBespoke Commissions\nShare your vision, dimensions, or a sketch—our workshop crafts it to fit your home.",
+  crafts_title: "Core offerings",
+  crafts: "Traditional & Ancient Wood Carvings\nTemple idols, deity panels, and heritage carvings finished with reverence.\n\nCustom Handcrafted Furniture\nHandmade beds, chairs, and dining tables in solid timber—with CNC-carved designs on panels where requested.\n\nArchitectural Wooden Structures\nCarved main doors, pooja mandaps, pillars, and bespoke structural woodwork.\n\nModern Functional Art Pieces\nContemporary sculptures and heirloom decor blending precision tooling with hand finishing.",
   featured_title: "Fresh from the craftsman’s bench",
   workshop_points: "Transparent pricing and crafting timeline before a single rupee is paid.\nBuilt to your room—customise dimensions, timber species, or hand-rubbed finish.\nWhite-glove delivery and in-home placement by our own workshop team.",
   how_title: "From our workshop to your home",
@@ -130,7 +131,7 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
               ))}
             </div>
           </div>
-          <div className="cats">
+          <div className="cats-4">
             {CRAFTS.map((c, i) => {
               const [title = "", ...words] = crafts[i] ?? [];
               const own = texts[`photo.craft_${i + 1}`];
@@ -223,6 +224,34 @@ export async function HomeView({ texts, preview }: { texts: Texts; preview?: str
             />
             <figcaption className="small muted"><T k={caption} /></figcaption>
           </figure>
+        </div>
+        <div className="wrap">
+          <div className="craft-pillars" aria-label="How we craft your piece">
+            <article className="craft-pillar">
+              <span className="craft-pillar-tag"><T k="Handmade Joinery" /></span>
+              <h3><T k="Built solid, never flat-packed" /></h3>
+              <p className="small muted">
+                <T k="Every bed, dining table, and frame is joined by our carpenters using seasoned solid timber and precision machine tooling, then sanded and polished by hand." />
+              </p>
+            </article>
+            <article className="craft-pillar">
+              <span className="craft-pillar-tag"><T k="CNC-Carved Designs" /></span>
+              <h3><T k="Precision motifs on handmade furniture" /></h3>
+              <p className="small muted">
+                <T k="Even on a handmade wooden bed or main door, we carve intricate CNC designs onto the panels for crisp symmetry—and always state clearly where CNC carving is used." />
+              </p>
+            </article>
+            <article className="craft-pillar">
+              <span className="craft-pillar-tag"><T k="Reclaimed Burma Teak" /></span>
+              <h3><T k="Heritage demolition timber" /></h3>
+              <p className="small muted">
+                <T k="Decades-old demolition Burma teak is naturally air-seasoned, oil-rich, and rock-stable—prized for heirloom beds, doors, and carvings that resist warping." />
+              </p>
+              <Link href="/shop?wood=Burma%20Teak" className="small price" style={{ marginTop: "auto" }}>
+                <T k="Explore Burma Teak →" />
+              </Link>
+            </article>
+          </div>
         </div>
       </section>
     ),
