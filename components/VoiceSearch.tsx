@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const VOICE_LANGS = [
-  { code: "auto", label: "Auto-detect" },
-  { code: "en-IN", label: "English" },
-  { code: "te-IN", label: "తెలుగు" },
-  { code: "ta-IN", label: "தமிழ்" },
-  { code: "kn-IN", label: "ಕನ್ನಡ" },
-  { code: "hi-IN", label: "हिन्दी" },
+  { code: "auto", short: "Auto", label: "Auto-detect" },
+  { code: "en-IN", short: "EN", label: "English" },
+  { code: "te-IN", short: "తె", label: "తెలుగు" },
+  { code: "ta-IN", short: "த", label: "தமிழ்" },
+  { code: "kn-IN", short: "ಕ", label: "ಕನ್ನಡ" },
+  { code: "hi-IN", short: "हि", label: "हिन्दी" },
 ] as const;
 
 const LANG_MAP: Record<string, string> = {
@@ -19,6 +19,8 @@ const LANG_MAP: Record<string, string> = {
   kn: "kn-IN",
   hi: "hi-IN",
 };
+
+const STORAGE_KEY = "vriksha-voice-lang";
 
 function detectPreferredLang(): string {
   if (typeof document !== "undefined") {
@@ -68,23 +70,78 @@ type SpeechRecognitionInstance = {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
-export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) => void }) {
+export function VoiceSearch({
+  onTranscript,
+  inputSelector,
+}: {
+  onTranscript?: (text: string) => void;
+  inputSelector?: string;
+}) {
   const router = useRouter();
   const recRef = useRef<SpeechRecognitionInstance | null>(null);
+  const latestRef = useRef("");
+  const committedRef = useRef(false);
+
   const [listening, setListening] = useState(false);
-  const [lang, setLang] = useState<string>("auto");
+  const [lang, setLang] = useState<string>(() => {
+    if (typeof window === "undefined") return "auto";
+    try {
+      return localStorage.getItem(STORAGE_KEY) || "auto";
+    } catch {
+      return "auto";
+    }
+  });
+  const [showLangs, setShowLangs] = useState(false);
   const [heard, setHeard] = useState("");
   const [detected, setDetected] = useState("");
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    return () => {
+      try {
+        recRef.current?.abort();
+      } catch {
+        // ignore
+      }
+      recRef.current = null;
+    };
+  }, []);
+
+  function commitTranscript(text: string) {
+    const cleaned = text.trim();
+    if (!cleaned || committedRef.current) return;
+    committedRef.current = true;
+    if (onTranscript) {
+      onTranscript(cleaned);
+    } else {
+      const sel = inputSelector || 'form.hero-search input[name="q"]';
+      const input = document.querySelector<HTMLInputElement>(sel);
+      if (input) input.value = cleaned;
+      router.push(`/shop?q=${encodeURIComponent(cleaned)}`);
+    }
+  }
+
+  function changeLang(next: string) {
+    setLang(next);
+    setShowLangs(false);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  }
 
   function stopListening() {
     try {
       recRef.current?.stop();
     } catch {
-      // ignore if already stopped
+      // ignore
     }
     recRef.current = null;
     setListening(false);
+    if (latestRef.current && !committedRef.current) {
+      commitTranscript(latestRef.current);
+    }
   }
 
   function startListening() {
@@ -96,6 +153,8 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
     setNote("");
     setHeard("");
     setDetected("");
+    latestRef.current = "";
+    committedRef.current = false;
 
     const w = window as unknown as {
       SpeechRecognition?: SpeechRecognitionCtor;
@@ -103,12 +162,14 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
     };
     const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Rec) {
-      setNote("Voice search requires Chrome, Edge, or Android browser on HTTPS.");
+      const sel = inputSelector || 'form.hero-search input[name="q"]';
+      document.querySelector<HTMLInputElement>(sel)?.focus();
+      setNote("Tap your keyboard mic or type to search (browser voice API unavailable here).");
       return;
     }
 
     if (typeof window !== "undefined" && !window.isSecureContext) {
-      setNote("Microphone requires a secure HTTPS connection.");
+      setNote("Voice search requires an HTTPS connection.");
       return;
     }
 
@@ -128,19 +189,23 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
         const result = ev.results[lastIdx];
         const text = result?.[0]?.transcript?.trim() ?? "";
         if (!text) return;
+
+        latestRef.current = text;
         setHeard(text);
         setDetected(detectScriptName(text));
 
-        if (result.isFinal !== false) {
+        if (onTranscript) {
+          onTranscript(text);
+        } else {
+          const sel = inputSelector || 'form.hero-search input[name="q"]';
+          const input = document.querySelector<HTMLInputElement>(sel);
+          if (input) input.value = text;
+        }
+
+        if (result.isFinal === true) {
           recRef.current = null;
           setListening(false);
-          if (onTranscript) {
-            onTranscript(text);
-          } else {
-            const input = document.querySelector<HTMLInputElement>('form.hero-search input[name="q"]');
-            if (input) input.value = text;
-            router.push(`/shop?q=${encodeURIComponent(text)}`);
-          }
+          commitTranscript(text);
         }
       };
 
@@ -149,16 +214,16 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
         setListening(false);
         const code = ev?.error || "";
         if (code === "not-allowed" || code === "service-not-allowed") {
-          setNote("Microphone permission denied. Please allow mic access in your browser.");
+          setNote("Allow microphone access in your browser to use voice search.");
         } else if (code === "no-speech") {
-          setNote("No speech heard. Tap again and speak clearly.");
+          setNote("Didn’t catch anything — tap the mic and speak clearly.");
         } else if (code === "audio-capture") {
           setNote("No microphone found on this device.");
         } else if (code === "network") {
-          setNote("Speech recognition needs an active internet connection.");
+          setNote("Voice search needs an active internet connection.");
         } else if (code === "language-not-supported" && activeLang !== "en-IN") {
-          setLang("en-IN");
-          setNote("Selected language not supported on this device; switched to English.");
+          changeLang("en-IN");
+          setNote("Switched voice language to English for this device.");
         } else if (code !== "aborted") {
           setNote("Could not hear clearly. Please try again.");
         }
@@ -167,6 +232,9 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
       rec.onend = () => {
         recRef.current = null;
         setListening(false);
+        if (latestRef.current && !committedRef.current) {
+          commitTranscript(latestRef.current);
+        }
       };
 
       setListening(true);
@@ -178,35 +246,67 @@ export function VoiceSearch({ onTranscript }: { onTranscript?: (text: string) =>
     }
   }
 
+  const activeLangMeta = VOICE_LANGS.find((l) => l.code === lang) ?? VOICE_LANGS[0];
+
   return (
-    <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <select
-        aria-label="Voice language"
-        className="input"
-        value={lang}
-        onChange={(e) => setLang(e.target.value)}
-        style={{ width: "auto", minWidth: 115, padding: "6px 10px" }}
-      >
-        {VOICE_LANGS.map((l) => (
-          <option key={l.code} value={l.code}>
-            {l.label}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        className={`btn ${listening ? "primary" : "outline"}`}
-        onClick={startListening}
-        aria-pressed={listening}
-      >
-        {listening ? "Listening… (tap to stop)" : "🎤 Voice search"}
-      </button>
-      {heard && (
-        <span className="small muted">
-          Heard{detected ? ` (${detected})` : ""}: &ldquo;{heard}&rdquo;
-        </span>
+    <div className="voice-inline">
+      <div className="voice-controls">
+        <button
+          type="button"
+          className={`voice-lang-pill${showLangs ? " open" : ""}`}
+          onClick={() => setShowLangs((s) => !s)}
+          aria-expanded={showLangs}
+          aria-label={`Voice language: ${activeLangMeta.label}`}
+          title={`Voice language: ${activeLangMeta.label}`}
+        >
+          {activeLangMeta.short}
+        </button>
+        <button
+          type="button"
+          className={`voice-mic-btn${listening ? " listening" : ""}`}
+          onClick={startListening}
+          aria-pressed={listening}
+          aria-label={listening ? "Stop voice search" : "Search by voice"}
+          title={listening ? "Listening… tap to stop" : "Search by voice"}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="11" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+          </svg>
+        </button>
+      </div>
+
+      {showLangs && (
+        <div className="voice-lang-menu" role="menu" aria-label="Voice language">
+          {VOICE_LANGS.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              role="menuitemradio"
+              aria-checked={lang === l.code}
+              className={`voice-lang-opt${lang === l.code ? " active" : ""}`}
+              onClick={() => changeLang(l.code)}
+            >
+              <span>{l.label}</span>
+              {lang === l.code && <span aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
       )}
-      {note && <span className="small muted">{note}</span>}
+
+      {(listening || heard || note) && (
+        <div className="voice-feedback" role="status" aria-live="polite">
+          {listening && !heard && <span>Listening ({activeLangMeta.label})… speak now</span>}
+          {heard && (
+            <span>
+              {detected ? `${detected}: ` : ""}&ldquo;{heard}&rdquo;
+            </span>
+          )}
+          {note && <span>{note}</span>}
+        </div>
+      )}
     </div>
   );
 }

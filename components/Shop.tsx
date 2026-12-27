@@ -107,8 +107,10 @@ export function Shop({ products }: { products: Product[] }) {
       <div id="shop-tools" className={`shop-tools${toolsOpen ? " open" : ""}`}>
         <div className="field">
           <label htmlFor="q">{tr("Search")}</label>
-          <input id="q" className="input" type="search" placeholder={tr("Search pieces")} value={q} onChange={(e) => onSearch(e.target.value)} />
-          <VoiceSearch onTranscript={onSearch} />
+          <div className="search-input-wrap">
+            <input id="q" className="input" type="search" placeholder={tr("Search pieces")} value={q} onChange={(e) => onSearch(e.target.value)} />
+            <VoiceSearch onTranscript={onSearch} inputSelector="#q" />
+          </div>
         </div>
         {woods.length > 0 && (
           <div className="field">
