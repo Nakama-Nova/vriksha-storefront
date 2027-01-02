@@ -63,7 +63,10 @@ function DownloadCard({
   );
 }
 
-async function githubLatest(repo: string, ext: ".exe" | ".apk"): Promise<PublicDownload | null> {
+async function githubLatest(
+  repo: string,
+  ext: ".exe" | ".deb" | ".tar.gz" | ".dmg" | ".apk",
+): Promise<PublicDownload | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
       headers: { Accept: "application/vnd.github+json" },
@@ -92,8 +95,13 @@ async function githubLatest(repo: string, ext: ".exe" | ".apk"): Promise<PublicD
 
 export default async function DownloadsPage() {
   const backend = await getDownloads();
-  const desktop = backend.desktop ?? (await githubLatest("Nakama-Nova/nakama-desktop", ".exe"));
-  const mobile = backend.mobile ?? (await githubLatest("Nakama-Nova/vriksha-mobile", ".apk"));
+  const [desktopWin, desktopLinuxDeb, desktopLinuxTar, desktopMac, mobile] = await Promise.all([
+    backend.desktop ?? githubLatest("Nakama-Nova/nakama-desktop", ".exe"),
+    backend.desktop_linux_deb ?? githubLatest("Nakama-Nova/nakama-desktop", ".deb"),
+    backend.desktop_linux_tar ?? githubLatest("Nakama-Nova/nakama-desktop", ".tar.gz"),
+    backend.desktop_macos ?? githubLatest("Nakama-Nova/nakama-desktop", ".dmg"),
+    backend.mobile ?? githubLatest("Nakama-Nova/vriksha-mobile", ".apk"),
+  ]);
 
   return (
     <section className="section">
@@ -105,15 +113,27 @@ export default async function DownloadsPage() {
           </div>
           <h1><T k="App downloads" /></h1>
           <p className="muted">
-            <T k="Download the official Vriksha Studios installers for Windows and Android directly from our verified release channel." />
+            <T k="Download the official Vriksha Studios installers for Windows, Linux, macOS, and Android directly from our verified release channel." />
           </p>
         </div>
         <div className="row" style={{ gap: 20, alignItems: "stretch", flexWrap: "wrap" }}>
           <DownloadCard
-            title="Vriksha Studios Desktop"
+            title="Vriksha Studios Desktop (Windows)"
             subtitle="Windows installer (.exe) for the showroom counter, billing, workshop, and accounts."
-            item={desktop}
+            item={desktopWin}
             buttonLabel="Download Windows (.exe)"
+          />
+          <DownloadCard
+            title="Vriksha Studios Desktop (Linux)"
+            subtitle="Ubuntu / Debian package (.deb) for Linux workstations."
+            item={desktopLinuxDeb ?? desktopLinuxTar}
+            buttonLabel={desktopLinuxDeb ? "Download Linux (.deb)" : "Download Linux (.tar.gz)"}
+          />
+          <DownloadCard
+            title="Vriksha Studios Desktop (macOS)"
+            subtitle="macOS disk image (.dmg) for MacBooks and iMacs."
+            item={desktopMac}
+            buttonLabel="Download macOS (.dmg)"
           />
           <DownloadCard
             title="Vriksha Desk Mobile"
