@@ -5,7 +5,7 @@ import { useT } from "@/lib/prefs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ApiError, checkDelivery, placeOrder, type CheckoutInput } from "@/lib/api";
+import { ApiError, checkDelivery, placeOrder, validatePromo, type CheckoutInput, type PromoValidateResult } from "@/lib/api";
 import { accountToken, getAccount, listAddresses, placeAccountOrder, watchAccount, type Account, type Address } from "@/lib/account";
 import { useCart } from "@/lib/cart";
 import { rupees } from "@/lib/format";
@@ -31,7 +31,7 @@ const SAVED_ADDR_RULES = {
 
 export const LAST_ORDER_KEY = "vriksha-last-order";
 
-export function CheckoutForm() {
+export function CheckoutForm({ enablePromoCodes = true }: { enablePromoCodes?: boolean }) {
   const t = useT();
   const { items, ready, total, clear } = useCart();
   const router = useRouter();
@@ -47,6 +47,9 @@ export function CheckoutForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [promoInput, setPromoInput] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promo, setPromo] = useState<PromoValidateResult | null>(null);
   const pinSeq = useRef(0); // so a slow older pincode answer cannot overwrite a newer one
   // Does the shop deliver to the pincode typed so far? Checked as soon as 6 digits are in, so a "no" is not found out at the end.
   const [area, setArea] = useState<"idle" | "yes" | "no">("idle");
@@ -126,6 +129,23 @@ export function CheckoutForm() {
   const payOption = hasBespoke ? "advance_upi" : pay;
   const usingSaved = Boolean(token && activeSelectedAddr !== "new");
 
+  async function applyPromo() {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) {
+      setPromo(null);
+      return;
+    }
+    setPromoBusy(true);
+    try {
+      const res = await validatePromo(code, total);
+      setPromo(res);
+    } catch {
+      setPromo({ valid: false, discount_amount: 0, message: t("Could not check promo code right now.") });
+    } finally {
+      setPromoBusy(false);
+    }
+  }
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -134,6 +154,11 @@ export function CheckoutForm() {
     if (Object.keys(found).length) return show(found);
     setErrors({});
     const text = (k: string) => String(f.get(k) ?? "").trim();
+    const promoNote =
+      promo?.valid && promo.code
+        ? `[Promo: ${promo.code} (-₹${promo.discount_amount.toFixed(0)})]`
+        : "";
+    const combinedNote = [text("note"), promoNote].filter(Boolean).join(" ") || undefined;
     const cartLines = items.map((i) => ({ slug: i.slug, quantity: i.quantity }));
     setBusy(true);
     try {
@@ -141,7 +166,7 @@ export function CheckoutForm() {
         ? await placeAccountOrder({
             items: cartLines,
             pay_option: payOption,
-            note: text("note") || undefined,
+            note: combinedNote,
             name: text("name"),
             phone: text("phone"),
             ...(usingSaved
@@ -163,7 +188,7 @@ export function CheckoutForm() {
             address: text("address"),
             town: text("town"),
             pincode: text("pincode"),
-            note: text("note") || undefined,
+            note: combinedNote,
             pay_option: payOption,
             items: cartLines,
           });
@@ -337,9 +362,43 @@ export function CheckoutForm() {
             <span>{rupees(i.price * i.quantity)}</span>
           </div>
         ))}
+        {enablePromoCodes && (
+          <div className="stack" style={{ gap: 6 }}>
+            <div className="row" style={{ gap: 8 }}>
+              <input
+                type="text"
+                className="input"
+                aria-label={t("Promo code")}
+                placeholder={t("Promo code")}
+                maxLength={24}
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+              />
+              <button
+                type="button"
+                className="btn outline"
+                disabled={promoBusy || !promoInput.trim()}
+                onClick={applyPromo}
+              >
+                {t(promoBusy ? "Checking…" : "Apply")}
+              </button>
+            </div>
+            {promo && (
+              <span className={`small ${promo.valid ? "ok" : "bad"}`} role="status">
+                {promo.message}
+              </span>
+            )}
+          </div>
+        )}
+        {promo?.valid && promo.discount_amount > 0 && (
+          <div className="sum-row small ok">
+            <span>{t("Promo discount")} ({promo.code})</span>
+            <span>−{rupees(promo.discount_amount)}</span>
+          </div>
+        )}
         <div className="sum-row total">
           <span>{t("Total")}</span>
-          <span>{rupees(total)}</span>
+          <span>{rupees(Math.max(0, total - (promo?.valid ? promo.discount_amount : 0)))}</span>
         </div>
         <p className="small muted">{t("Any delivery charge is told to you when we call, before you pay.")}</p>
         <div className="stack" style={{ gap: 8 }}>

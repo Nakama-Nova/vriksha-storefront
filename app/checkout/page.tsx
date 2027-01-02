@@ -1,10 +1,12 @@
 import { T } from "@/components/T";
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/CheckoutForm";
+import { getPublicPlugins } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Checkout" };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const plugins = await getPublicPlugins();
   return (
     <section className="section">
       <div className="wrap stack" style={{ gap: 28 }}>
@@ -19,7 +21,7 @@ export default function CheckoutPage() {
           </p>
           <p className="muted"><T k="Guest checkout. No account needed, and nothing is charged online." /></p>
         </div>
-        <CheckoutForm />
+        <CheckoutForm enablePromoCodes={plugins.enable_promo_codes} />
       </div>
     </section>
   );

@@ -8,7 +8,17 @@ import { getSite } from "@/lib/settings";
 import { say } from "@/lib/words";
 import { NewsletterForm } from "./NewsletterForm";
 
-export async function Footer() {
+import { SiteWidgets } from "./SiteWidgets";
+
+export async function Footer({
+  customLinks = [],
+  showClock = true,
+  showVisitors = true,
+}: {
+  customLinks?: { href: string; label: string }[];
+  showClock?: boolean;
+  showVisitors?: boolean;
+}) {
   const [texts, { shop, whatsapp }] = await Promise.all([getTexts(), getSite()]);
   return (
     <footer className="footer">
@@ -20,6 +30,7 @@ export async function Footer() {
           <span className="brand-name">Vriksha Studios</span>
           <p className="small"><T k={say(texts, "footer.line", "Wood furniture and carved art, made in our own workshops.")} /></p>
           {(shop.phone || whatsapp) && <p className="small">{shop.phone || `WhatsApp +${whatsapp}`}</p>}
+          <SiteWidgets showClock={showClock} showVisitors={showVisitors} />
           <div className="row small" style={{ gap: 14 }}>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Vriksha Studios on Instagram">
               Instagram
@@ -74,6 +85,11 @@ export async function Footer() {
               <li>
                 <Link href="/contact"><T k="Contact" /></Link>
               </li>
+              {customLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}><T k={l.label} /></Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>

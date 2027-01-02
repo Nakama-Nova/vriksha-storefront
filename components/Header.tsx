@@ -17,11 +17,22 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Header() {
+export function Header({
+  customLinks = [],
+  enableCustomOrders = true,
+}: {
+  customLinks?: { href: string; label: string }[];
+  enableCustomOrders?: boolean;
+}) {
   const { count } = useCart();
   const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+
+  const navLinks = [
+    ...LINKS.filter((l) => enableCustomOrders || l.href !== "/custom"),
+    ...customLinks,
+  ];
 
   // Escape closes the phone menu, and the menu never stays open on the next page
   useEffect(() => {
@@ -41,7 +52,7 @@ export function Header() {
           <Image src="/brand/logo.png" alt="Vriksha Studios" width={600} height={792} priority className="logo-img" />
         </Link>
         <nav id="main-nav" className={`nav${open ? " open" : ""}`} aria-label="Main">
-          {LINKS.map((l) => (
+          {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}

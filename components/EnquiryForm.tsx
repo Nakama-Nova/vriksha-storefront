@@ -4,7 +4,7 @@ import { T } from "@/components/T";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { useT } from "@/lib/prefs";
-import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type PublicOrder } from "@/lib/api";
+import { ApiError, MAX_PHOTOS, sendEnquiry, sendEnquiryPhotos, type FormFieldItem, type PublicOrder } from "@/lib/api";
 import { accountToken, getAccount, sendAccountEnquiry, watchAccount } from "@/lib/account";
 import { whatsappUrl } from "@/lib/config";
 import { trackEvent } from "@/lib/track";
@@ -23,7 +23,17 @@ const RULES = {
 /** What a product page's "Ask for a custom version" link filled in (read on the server, see app/custom/page.tsx). */
 export type EnquiryStart = { piece: string; finish: string; wood: string; size: string };
 
-export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart; whatsapp: string; canCall: boolean }) {
+export function EnquiryForm({
+  start,
+  whatsapp,
+  canCall,
+  extraFields = [],
+}: {
+  start: EnquiryStart;
+  whatsapp: string;
+  canCall: boolean;
+  extraFields?: FormFieldItem[];
+}) {
   const tr = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -90,11 +100,21 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
     if (Object.keys(found).length) return show(found);
     setErrors({});
     const text = (k: string) => String(f.get(k) ?? "").trim();
+    const extraLines = extraFields
+      .filter((fld) => fld.enabled)
+      .map((fld) => {
+        const val = text(`extra_${fld.id}`);
+        return val ? `${fld.label}: ${val}` : "";
+      })
+      .filter(Boolean);
+    const fullDescription = extraLines.length
+      ? `${text("description")}\n\n${extraLines.join("\n")}`
+      : text("description");
     const payload = {
       name: text("name"),
       phone: text("phone"),
       what: text("what"),
-      description: text("description"),
+      description: fullDescription,
       wood: text("wood") || undefined,
       size: text("size") || undefined,
       budget: text("budget") || undefined,
@@ -175,6 +195,48 @@ export function EnquiryForm({ start, whatsapp, canCall }: { start: EnquiryStart;
         <label htmlFor="budget"><T k="Budget (optional)" /></label>
         <input id="budget" name="budget" className="input" maxLength={100} placeholder={tr("Approximate range in ₹")} />
       </div>
+      {extraFields
+        .filter((fld) => fld.enabled)
+        .map((fld) => (
+          <div className="field" key={fld.id}>
+            <label htmlFor={`extra_${fld.id}`}>
+              <T k={fld.label} />
+              {!fld.required ? ` (${tr("optional")})` : ""}
+            </label>
+            {fld.field_type === "textarea" ? (
+              <textarea
+                id={`extra_${fld.id}`}
+                name={`extra_${fld.id}`}
+                className="textarea"
+                required={fld.required}
+                maxLength={500}
+              />
+            ) : fld.field_type === "select" ? (
+              <select
+                id={`extra_${fld.id}`}
+                name={`extra_${fld.id}`}
+                className="input"
+                required={fld.required}
+                defaultValue=""
+              >
+                <option value="">{tr("Select...")}</option>
+                {fld.options.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`extra_${fld.id}`}
+                name={`extra_${fld.id}`}
+                className="input"
+                required={fld.required}
+                maxLength={200}
+              />
+            )}
+          </div>
+        ))}
       <div className="field">
         <label htmlFor="photos"><T k="Photos or a sketch (optional, up to" />{" "}{MAX_PHOTOS})</label>
         <input

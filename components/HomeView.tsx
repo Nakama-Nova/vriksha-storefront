@@ -6,10 +6,17 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { ProductCard } from "@/components/ProductCard";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustPoints } from "@/components/TrustPoints";
-import { getCatalog, mediaUrl } from "@/lib/api";
+import {
+  getCatalog,
+  getCustomizer,
+  getLocations,
+  getPublicPlugins,
+  mediaUrl,
+} from "@/lib/api";
 import { CARVINGS, type Carving } from "@/lib/art";
 import { CATALOGUE_NOTICE } from "@/lib/hours";
 import { blocks, say, stepLines, type Texts } from "@/lib/words";
+import type { ReactNode } from "react";
 
 // where each card leads and its built-in picture; the words and photos can be changed
 const CRAFTS: { href: string; image: Carving }[] = [
@@ -36,18 +43,24 @@ const HOW = [
 ].join("\n");
 
 /** The home page. The preview page shows it with the owner's drafts. */
-export async function HomeView({ texts }: { texts: Texts }) {
+export async function HomeView({ texts, preview }: { texts: Texts; preview?: string }) {
   // The owner's own photo (desktop app, Website editor), or the one built into the site.
   const photo = (key: string, built: string) => (texts[key] ? mediaUrl(texts[key]) : built);
   const caption = say(texts, "home.workshop_caption", "The family's own advertisement, Madras, 1983.");
   const get = (name: keyof typeof ORIGINAL) => say(texts, `home.${name}`, ORIGINAL[name]);
   const crafts = blocks(get("crafts"));
-  const products = await getCatalog();
+  const [products, customizer, plugins] = await Promise.all([
+    getCatalog(),
+    getCustomizer(preview),
+    getPublicPlugins(),
+  ]);
+  const locations = customizer.theme.show_locations_map ? await getLocations() : [];
   const featured = (products ?? []).slice(0, 4);
+  const popular = (products ?? []).filter((p) => p.ribbon === "bestseller" || p.in_stock).slice(0, 4);
 
-  return (
-    <>
-      <section className="hero">
+  const sectionsMap: Record<string, ReactNode> = {
+    hero: (
+      <section className="hero" key="hero">
         <div className="wrap">
           <div className="stack" style={{ gap: 22 }}>
             <span className="eyebrow"><T k={say(texts, "home.eyebrow", "Handcrafted wood furniture & carvings")} /></span>
@@ -57,11 +70,12 @@ export async function HomeView({ texts }: { texts: Texts }) {
             </p>
             <div className="row">
               <Link href="/shop" className="btn primary"><T k="Browse the collection" /></Link>
-              <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
+              {plugins.enable_custom_orders && (
+                <Link href="/custom" className="btn outline"><T k="Request a custom piece" /></Link>
+              )}
             </div>
             <p className="small muted"><T k={say(texts, "home.note", "Nothing to pay online. We call you to confirm before you pay anything.")} /></p>
           </div>
-          {/* Always the carvings: product photos belong in "Featured pieces" below, not here. */}
           <div className="hero-art">
             <Image
               src={photo("photo.hero_left", "/carvings/balaji.webp")}
@@ -80,16 +94,17 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
-      <FeatureBanner />
-
-      <section className="trust-strip" aria-label="Why buy from us">
+    ),
+    feature_banner: <FeatureBanner key="feature_banner" />,
+    trust_strip: (
+      <section className="trust-strip" aria-label="Why buy from us" key="trust_strip">
         <div className="wrap">
           <TrustPoints />
         </div>
       </section>
-
-      <section className="section">
+    ),
+    crafts: (
+      <section className="section" key="crafts">
         <div className="wrap stack" style={{ gap: 28 }}>
           <h2><T k={get("crafts_title")} /></h2>
           <div className="cats">
@@ -110,8 +125,9 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
-      <section className="section" style={{ paddingTop: 0 }}>
+    ),
+    featured: (
+      <section className="section" style={{ paddingTop: 0 }} key="featured">
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="row between">
             <h2><T k={get("featured_title")} /></h2>
@@ -130,8 +146,24 @@ export async function HomeView({ texts }: { texts: Texts }) {
           )}
         </div>
       </section>
-
-      <section className="section" aria-labelledby="workshop">
+    ),
+    popular: popular.length > 0 ? (
+      <section className="section" style={{ paddingTop: 0 }} key="popular">
+        <div className="wrap stack" style={{ gap: 28 }}>
+          <div className="row between">
+            <h2><T k="Ready & popular pieces" /></h2>
+            <Link href="/shop" className="price"><T k="Browse all →" /></Link>
+          </div>
+          <div className="grid-products">
+            {popular.map((p) => (
+              <ProductCard key={p.slug} product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null,
+    workshop: (
+      <section className="section" aria-labelledby="workshop" key="workshop">
         <div className="wrap workshop">
           <div className="stack" style={{ gap: 16 }}>
             <span className="eyebrow"><T k="Our workshop" /></span>
@@ -153,10 +185,11 @@ export async function HomeView({ texts }: { texts: Texts }) {
             </ul>
             <div className="row">
               <Link href="/about" className="btn outline"><T k="Read our story" /></Link>
-              <Link href="/custom" className="btn primary"><T k="Ask for a custom piece" /></Link>
+              {plugins.enable_custom_orders && (
+                <Link href="/custom" className="btn primary"><T k="Ask for a custom piece" /></Link>
+              )}
             </div>
           </div>
-          {/* TODO owner: put a photo of the workshop and the people in it here (public/workshop/) once taken. */}
           <figure className="workshop-fig">
             <Image
               src={photo("photo.workshop", "/about/subramani-achary-souvenir-1983.png")}
@@ -169,10 +202,10 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </figure>
         </div>
       </section>
-
-      <Testimonials />
-
-      <section className="section warm" aria-labelledby="how">
+    ),
+    testimonials: plugins.enable_reviews ? <Testimonials key="testimonials" /> : null,
+    how_it_works: (
+      <section className="section warm" aria-labelledby="how" key="how_it_works">
         <div className="wrap stack" style={{ gap: 28 }}>
           <div className="stack" style={{ gap: 8 }}>
             <h2 id="how"><T k={get("how_title")} /></h2>
@@ -193,8 +226,9 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
-      <section className="section">
+    ),
+    newsletter: (
+      <section className="section" key="newsletter">
         <div className="wrap">
           <div className="card warm stack" style={{ gap: 12, maxWidth: 640 }}>
             <h2><T k={get("news_title")} /></h2>
@@ -204,8 +238,9 @@ export async function HomeView({ texts }: { texts: Texts }) {
           </div>
         </div>
       </section>
-
-      <section className="cta-band">
+    ),
+    cta_band: plugins.enable_custom_orders ? (
+      <section className="cta-band" key="cta_band">
         <div className="wrap">
           <div className="stack">
             <h2><T k={say(texts, "home.cta_title", "Have a design in mind?")} /></h2>
@@ -214,6 +249,34 @@ export async function HomeView({ texts }: { texts: Texts }) {
           <Link href="/custom" className="btn gold"><T k="Request a custom piece" /></Link>
         </div>
       </section>
+    ) : null,
+  };
+
+  return (
+    <>
+      {customizer.sections
+        .filter((s) => s.enabled && s.id in sectionsMap)
+        .map((s) => sectionsMap[s.id])}
+      {locations.length > 0 && (
+        <section className="section" aria-label="Our workshops and showrooms">
+          <div className="wrap stack" style={{ gap: 18 }}>
+            <h2><T k="Visit our workshops & showrooms" /></h2>
+            <div className="grid2">
+              {locations.map((loc) => (
+                <div className="card warm stack" key={loc.id} style={{ gap: 6 }}>
+                  <strong>{loc.name}</strong>
+                  {(loc.address || loc.city) && (
+                    <span className="small muted">
+                      {[loc.address, loc.city].filter(Boolean).join(", ")}
+                    </span>
+                  )}
+                  {loc.phone && <span className="small">{loc.phone}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

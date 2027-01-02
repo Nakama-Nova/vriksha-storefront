@@ -416,3 +416,166 @@ export async function getDownloads(): Promise<PublicDownloads> {
 }
 
 export const downloadAppUrl = (path: string) => `${API_URL}${path}`;
+
+// ---- WordPress-style site customizer, CMS pages, promos, form fields & plugins ----
+export type ThemePresetId = "heritage" | "festive" | "modern" | "monochrome";
+
+export type ThemeSettings = {
+  preset: ThemePresetId;
+  accent_color: string;
+  show_visitor_counter: boolean;
+  show_live_clock: boolean;
+  show_locations_map: boolean;
+};
+
+export type SectionItem = { id: string; label: string; enabled: boolean };
+
+export type PublicCustomizer = {
+  theme: ThemeSettings;
+  sections: SectionItem[];
+};
+
+const DEFAULT_CUSTOMIZER: PublicCustomizer = {
+  theme: {
+    preset: "heritage",
+    accent_color: "",
+    show_visitor_counter: true,
+    show_live_clock: true,
+    show_locations_map: true,
+  },
+  sections: [
+    { id: "hero", label: "Hero", enabled: true },
+    { id: "feature_banner", label: "Feature banner", enabled: true },
+    { id: "trust_strip", label: "Trust strip", enabled: true },
+    { id: "crafts", label: "Shop by craft", enabled: true },
+    { id: "featured", label: "Featured pieces", enabled: true },
+    { id: "popular", label: "Popular pieces", enabled: true },
+    { id: "workshop", label: "Workshop story", enabled: true },
+    { id: "testimonials", label: "Testimonials", enabled: true },
+    { id: "how_it_works", label: "How it works", enabled: true },
+    { id: "newsletter", label: "Newsletter", enabled: true },
+    { id: "cta_band", label: "Call to action", enabled: true },
+  ],
+};
+
+export async function getCustomizer(preview?: string): Promise<PublicCustomizer> {
+  if (preview) {
+    try {
+      return await request<PublicCustomizer>(`/public/customizer?preview=${encodeURIComponent(preview)}`, NO_STORE);
+    } catch {
+      return DEFAULT_CUSTOMIZER;
+    }
+  }
+  try {
+    return await request<PublicCustomizer>("/public/customizer", REVALIDATE);
+  } catch {
+    return DEFAULT_CUSTOMIZER;
+  }
+}
+
+export type CustomPage = {
+  slug: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  published: boolean;
+  show_in_nav: boolean;
+};
+
+export async function getPublicPages(): Promise<CustomPage[]> {
+  try {
+    return await request<CustomPage[]>("/public/pages", REVALIDATE);
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublicPage(slug: string): Promise<CustomPage | null> {
+  try {
+    return await request<CustomPage>(`/public/pages/${encodeURIComponent(slug)}`, REVALIDATE);
+  } catch {
+    return null;
+  }
+}
+
+export type FormFieldItem = {
+  id: string;
+  label: string;
+  field_type: "text" | "textarea" | "select";
+  required: boolean;
+  options: string[];
+  enabled: boolean;
+};
+
+export async function getFormFields(): Promise<FormFieldItem[]> {
+  try {
+    return await request<FormFieldItem[]>("/public/form-fields", REVALIDATE);
+  } catch {
+    return [];
+  }
+}
+
+export type PublicPlugins = {
+  enable_custom_orders: boolean;
+  enable_reviews: boolean;
+  enable_whatsapp_button: boolean;
+  enable_promo_codes: boolean;
+};
+
+const DEFAULT_PLUGINS: PublicPlugins = {
+  enable_custom_orders: true,
+  enable_reviews: true,
+  enable_whatsapp_button: true,
+  enable_promo_codes: true,
+};
+
+export async function getPublicPlugins(): Promise<PublicPlugins> {
+  try {
+    return await request<PublicPlugins>("/public/plugins", REVALIDATE);
+  } catch {
+    return DEFAULT_PLUGINS;
+  }
+}
+
+export type PromoValidateResult = {
+  valid: boolean;
+  code?: string;
+  discount_type?: "percent" | "flat";
+  value?: number;
+  discount_amount: number;
+  message: string;
+};
+
+export const validatePromo = (code: string, order_total: number) =>
+  request<PromoValidateResult>("/public/promos/validate", JSON_POST({ code, order_total }));
+
+export type PublicVisitors = {
+  today: number;
+  total: number;
+};
+
+export async function getVisitors(): Promise<PublicVisitors | null> {
+  try {
+    return await request<PublicVisitors>("/public/visitors", NO_STORE);
+  } catch {
+    return null;
+  }
+}
+
+export type PublicLocation = {
+  id: string;
+  name: string;
+  kind?: string | null;
+  address?: string | null;
+  city?: string | null;
+  phone?: string | null;
+};
+
+export async function getLocations(): Promise<PublicLocation[]> {
+  try {
+    return await request<PublicLocation[]>("/public/locations", REVALIDATE);
+  } catch {
+    return [];
+  }
+}
+
