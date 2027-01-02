@@ -1,7 +1,7 @@
 import { T } from "@/components/T";
 import Link from "next/link";
 import { getCustomizer, getLocations } from "@/lib/api";
-import { FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from "@/lib/config";
+import { FACEBOOK_URL, INSTAGRAM_URL, RAMESH_PHONE, whatsappUrl } from "@/lib/config";
 import { getSite } from "@/lib/settings";
 import { say, type Texts } from "@/lib/words";
 import { LocationMapPreview } from "./LocationMapPreview";
@@ -19,22 +19,27 @@ export async function ContactView({ texts }: { texts: Texts }) {
         <h1><T k="Contact us" /></h1>
         <p className="muted"><T k={say(texts, "contact.intro", "Visit the workshop, call, or message us. We are happy to talk through an idea before you order.")} /></p>
         <div className="card warm stack">
-          {texts["contact.address"] && (
-            <p style={{ whiteSpace: "pre-line" }}>
-              <strong><T k="Workshop:" /></strong> {texts["contact.address"]}
+          <p style={{ whiteSpace: "pre-line" }}>
+            <strong><T k="Workshop:" /></strong> {texts["contact.address"] || shop.address}
+          </p>
+          {wa && (
+            <p>
+              <strong><T k="WhatsApp Business:" /></strong>{" "}
+              <a href={wa} target="_blank" rel="noopener noreferrer">
+                +{whatsapp}
+              </a>
             </p>
           )}
           {shop.phone && (
             <p>
-              <strong><T k="Phone:" /></strong> <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
+              <strong><T k="Chaithanya Moorpa (Proprietor):" /></strong>{" "}
+              <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
             </p>
           )}
-          {wa && (
+          {RAMESH_PHONE && (
             <p>
-              <strong><T k="WhatsApp:" /></strong>{" "}
-              <a href={wa} target="_blank" rel="noopener noreferrer">
-                +{whatsapp}
-              </a>
+              <strong><T k="Moorpa Ramesh (Master Craftsman):" /></strong>{" "}
+              <a href={`tel:${RAMESH_PHONE.replace(/\s/g, "")}`}>{RAMESH_PHONE}</a>
             </p>
           )}
           <p>

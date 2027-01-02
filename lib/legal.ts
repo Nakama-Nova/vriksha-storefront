@@ -10,7 +10,7 @@ export const SHOP = {
   email: process.env.NEXT_PUBLIC_EMAIL ?? "info@vrikshastudios.com",
   phone: PHONE,
   /** The workshop address, shown on the policy pages when it is set. */
-  address: process.env.NEXT_PUBLIC_ADDRESS ?? "",
+  address: process.env.NEXT_PUBLIC_ADDRESS ?? "Thorur Village, Puthur Mandal, Tirupati District, Andhra Pradesh",
   /** True once the shop is registered for GST. Until then no GST is added to any price. */
   gstRegistered: false,
 };
