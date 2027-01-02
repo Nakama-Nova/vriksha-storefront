@@ -569,6 +569,9 @@ export type PublicDownload = {
 
 export type PublicDownloads = {
   desktop: PublicDownload | null;
+  desktop_linux_deb?: PublicDownload | null;
+  desktop_linux_tar?: PublicDownload | null;
+  desktop_macos?: PublicDownload | null;
   mobile: PublicDownload | null;
 };
 
@@ -576,7 +579,13 @@ export async function getDownloads(): Promise<PublicDownloads> {
   try {
     return await request<PublicDownloads>("/public/downloads", REVALIDATE);
   } catch {
-    return { desktop: null, mobile: null };
+    return {
+      desktop: null,
+      desktop_linux_deb: null,
+      desktop_linux_tar: null,
+      desktop_macos: null,
+      mobile: null,
+    };
   }
 }
 
