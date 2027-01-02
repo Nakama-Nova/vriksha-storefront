@@ -4,7 +4,7 @@ import { T } from "@/components/T";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getPaymentInfo, type PaymentInfo, type PublicOrder } from "@/lib/api";
-import { UPI_ID } from "@/lib/config";
+import { UPI_ID, whatsappUrl } from "@/lib/config";
 import { rupees } from "@/lib/format";
 import { LAST_ORDER_KEY } from "./CheckoutForm";
 
@@ -106,6 +106,16 @@ export function ThanksView() {
         <button type="button" className="btn outline" onClick={() => window.print()}>
           <T k="Print / Save summary" />
         </button>
+        {order && whatsappUrl(`Hello, I just placed order ${order.order_number} (${rupees(order.total)}) on Vriksha Studios. Please confirm.`) && (
+          <a
+            href={whatsappUrl(`Hello, I just placed order ${order.order_number} (${rupees(order.total)}) on Vriksha Studios. Please confirm.`)!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn outline"
+          >
+            <T k="Send order on WhatsApp" />
+          </a>
+        )}
         <Link href={order ? `/track?order=${encodeURIComponent(order.order_number)}` : "/track"} className="btn outline"><T k="Track this order" /></Link>
         {order && (
           <Link href={`/passport/${encodeURIComponent(order.order_number)}`} className="btn outline">

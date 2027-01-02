@@ -32,6 +32,8 @@ import { seenPieces } from "@/lib/seen";
 import { ProductCard } from "./ProductCard";
 import { GoogleSignIn } from "./GoogleSignIn";
 import { useHydrated } from "./FormErrors";
+import { openWishlistDrawer } from "./WishlistDrawer";
+import { useWishlist } from "@/lib/wishlist";
 
 const STATUS: Record<string, string> = {
   draft: "Received",
@@ -136,6 +138,7 @@ function SignIn() {
 }
 
 function MyAccount() {
+  const wish = useWishlist();
   const [me, setMe] = useState<Me | null>(null);
   const [orders, setOrders] = useState<PublicOrder[] | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -264,7 +267,10 @@ function MyAccount() {
       <div className="row between">
         <p><T k="Signed in as" />{" "}<strong>{me.email}</strong>
         </p>
-        <div className="row">
+        <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn outline" onClick={openWishlistDrawer}>
+            <T k="Saved pieces" />{wish.count > 0 ? ` (${wish.count})` : ""}
+          </button>
           <button type="button" className="btn outline" onClick={forgetAccount}><T k="Sign out" /></button>
         </div>
       </div>
